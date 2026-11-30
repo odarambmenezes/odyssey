@@ -2,6 +2,15 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-11-30 · Hacker (Claude Code) · Sweep in chat: known bills, one-line triage, no all-day routines
+Odara set the Sweeper aside to rethink it and asked for a Sweep run in chat with the current skill. Her answers became rules on the skill page (https://app.notion.com/p/3fe107b19b4980a7a771d69a0746f355):
+- **Known bills:** a bill, receipt or payment proof from a known sender and matter (Aticco rent, Apple, Orange, Amazon) is filed straight away with its category label, out of the inbox, read; never retention or Trash.
+- **Triage of the rest:** one line per thread (what it is, why it matters or not to Odyssey) and a destination (archive with category, 30D, 60D, Trash), shown as one grouped table with a single question. Trash runs on her yes for that list. Useful facts (for example a public holiday) go to Radar first.
+- **Calendar:** day-to-day tasks and routines are timed, free blocks at a reasonable slot (from about 13:00, per the 25/11 rule), never all-day; all-day only for 🔺 Prazos. The five 🔁 Rotinas series and Marty's subscriptions reminder were converted.
+- **Radar:** settled matters do not come back (Slack Pro trial: no card on file, Free plan if used).
+- Run recorded: Last real run, two counts-only pilot lines (no subjects). Snapshot `notion-snapshot/pages/skills/sweep-gmail-agenda.md` refreshed.
+- Connector permissions reviewed with Odara on claude.ai: label and archive tools always allowed; send, reply, forward, Notion delete, restore and schema changes need approval.
+
 ## 2026-11-30 · Hacker (Claude Code) · Sweeper in three acts
 Odara approved the three-act proposal from the UX page "Por trás do Sweeper" (https://claude.ai/artifact/5ArtuJFzeM9G9oqsCdtEzR). Sweeper version 6, same link.
 - **Chegar:** greeting, the day's sentence, today's agenda grouped, "✓ Já arquivei N sozinho" with Desfazer (puts the mail back in the inbox), one button "N coisas pedem você · ~X min". Focus for the day and the week are folded, optional. The curadoria starts on open and is cached for the day (redone only on ↻ or a new focus).
