@@ -1,0 +1,49 @@
+
+<!-- Odyssey feedback button: experience feedback, separate from the day-to-day. Sends to Hacker (live, through claude.ai comments) and always leaves a Noticeboard note. -->
+<style>
+.ofb-btn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;min-height:48px;border-radius:99px;border:0;padding:10px 16px;font:700 15px var(--body,system-ui),sans-serif;background:var(--ofb-bg,#14302d);color:var(--ofb-fg,#ffffff);box-shadow:0 8px 22px #0005;cursor:pointer}
+.ofb-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card,#ffffff);color:var(--ink,#14302d);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px #0005;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+.ofb-sheet h4{margin:0;font:700 17px var(--body,system-ui),sans-serif}
+.ofb-sheet p{margin:0;font-size:13px;opacity:.75}
+.ofb-sheet textarea{width:100%;min-height:96px;font:16px/1.4 var(--body,system-ui),sans-serif;border-radius:12px;border:2px solid var(--line,#c9dcd7);padding:10px;background:transparent;color:inherit;resize:vertical}
+.ofb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ofb-row button{min-height:44px;border-radius:12px;border:2px solid var(--line,#c9dcd7);background:transparent;color:inherit;font:600 15px var(--body,system-ui),sans-serif;padding:6px 14px;cursor:pointer}
+.ofb-row button.ofb-main{background:var(--coral,#d9543a);border-color:var(--coral,#d9543a);color:var(--coral-ink,#ffffff)}
+.ofb-row button.on{background:var(--ink,#14302d);color:var(--card,#ffffff);border-color:var(--ink,#14302d)}
+.ofb-msg{font-size:14px;min-height:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ofb-btn{--ofb-bg:#e6f2ef;--ofb-fg:#0b2a28}}
+:root[data-theme="dark"] .ofb-btn{--ofb-bg:#e6f2ef;--ofb-fg:#0b2a28}
+</style>
+<button class="ofb-btn" id="ofbBtn" type="button" data-uncommentable>💬 Feedback</button>
+<div class="ofb-sheet" id="ofbSheet" hidden data-uncommentable>
+  <h4>Feedback da experiência</h4>
+  <p>Vai direto para o Hacker. Só sobre como esta tela funciona; o dia a dia continua nas cartas.</p>
+  <div class="ofb-row" id="ofbKind"><button type="button" data-k="Não funcionou" class="on">🐞 Não funcionou</button><button type="button" data-k="Ideia">💡 Ideia</button><button type="button" data-k="Confuso">🤔 Confuso</button></div>
+  <textarea id="ofbText" placeholder="Escreva ou toque no microfone do teclado para falar."></textarea>
+  <div class="ofb-row"><button type="button" id="ofbMic" hidden>🎤 Falar</button><button type="button" class="ofb-main" id="ofbSend">Mandar pro Hacker</button><button type="button" id="ofbClose">Fechar</button></div>
+  <div class="ofb-msg" id="ofbMsg" role="status"></div>
+</div>
+<script>
+{
+const APP=document.title||"Odyssey",NOTICE="7cba836a-a6e5-48bf-b8fa-0468fee673d2",HACKER="3fe107b19b4980aaabbee3096706ac52";
+const $=id=>document.getElementById(id);let kind="Não funcionou",cm=null,mc=null,dc=null,live=false;
+(async()=>{try{cm=await claude.use("comments")}catch(e){}try{mc=await claude.use("mcp")}catch(e){}try{dc=await claude.use("dictation")}catch(e){}
+  if(dc){$("ofbMic").hidden=false;dc.onFinal(({text})=>{if(live&&text){const t=$("ofbText");t.value=(t.value?t.value.trimEnd()+" ":"")+text.trim()}});dc.onState(({state})=>{if(state==="idle"){live=false;$("ofbMic").textContent="🎤 Falar"}})}})();
+$("ofbBtn").onclick=()=>{$("ofbSheet").hidden=false;$("ofbBtn").hidden=true;$("ofbMsg").textContent="";$("ofbText").focus()};
+$("ofbClose").onclick=()=>{$("ofbSheet").hidden=true;$("ofbBtn").hidden=false};
+$("ofbKind").querySelectorAll("button").forEach(b=>b.onclick=()=>{kind=b.dataset.k;$("ofbKind").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))});
+$("ofbMic").onclick=()=>{if(!dc)return;if(live){dc.stop().catch(()=>{});return}live=true;$("ofbMic").textContent="■ Parar";dc.start().catch(()=>{live=false;$("ofbMic").textContent="🎤 Falar"})};
+$("ofbSend").onclick=async()=>{
+  const text=$("ofbText").value.trim();if(!text){$("ofbMsg").textContent="Escreva ou fale alguma coisa primeiro.";return}
+  const where=(document.querySelector("section:not([hidden]) h2,section:not([hidden]) h3")||{}).textContent||"";
+  const full=`[Feedback · ${APP} · ${kind}]${where?" (tela: "+where.trim().slice(0,60)+")":""}\n${text}`.slice(0,3900);
+  $("ofbSend").disabled=true;$("ofbMsg").textContent="Mandando…";let liveOk=false,noteOk=false;
+  try{if(cm&&cm.sendToClaude&&(await cm.canSendToClaude())==="available"){const a=await cm.anchorFor(document.querySelector("section:not([hidden])")||document.body);await cm.sendToClaude({anchor:a,text:full});liveOk=true}}catch(e){}
+  try{if(mc){const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    await mc.callTool("Notion","notion-create-pages",{parent:{data_source_id:NOTICE},pages:[{properties:{Note:(`Feedback · ${APP} · ${kind}: `+text).slice(0,120),Priority:"Action Needed",Status:"🆕 New",Odara:"From her",To:[HACKER],"date:Posted on:start":day,"date:Posted on:is_datetime":0},content:"## Request\n\nExperience feedback sent by Odara from the floating button.\n\n"+full}]});noteOk=true}}catch(e){}
+  $("ofbSend").disabled=false;
+  if(liveOk||noteOk){$("ofbText").value="";$("ofbMsg").textContent=liveOk?"✅ O Hacker recebeu agora e já foi acordado."+(noteOk?" Também ficou no Noticeboard.":""):"✅ Ficou no Noticeboard para o Hacker. Ele vê na próxima vez que você abrir o chat dele."}
+  else $("ofbMsg").textContent="Não consegui mandar. Seu texto continua aqui; tente de novo.";
+};
+}
+</script>

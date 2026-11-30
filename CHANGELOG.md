@@ -2,6 +2,11 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-11-30 · Hacker (Claude Code) · floating feedback button
+Odara wants experience feedback kept apart from day-to-day answers, on every page Hacker builds for her.
+- Reusable snippet `tools/odyssey-feedback-button.html`: a floating "💬 Feedback" button opens a sheet (🐞 não funcionou / 💡 ideia / 🤔 confuso, text, 🎤 where the page can dictate). "Mandar pro Hacker" sends it as a claude.ai comment to Claude (wakes the Hacker session that published the page while it is alive) and always leaves an Action Needed Noticeboard note to Hacker, so a later session finds it.
+- Live on the Sweeper (version 5, `comments` capability added). Other pages next: Captain's Deck, and the tickets panel only with Odara's OK (it is frozen until v2).
+
 ## 2026-11-30 · Hacker (Claude Code) · Sweeper: the morning ritual card set
 After her first real run, Odara asked for the Sweep app to become a morning ritual that adapts the skill instead of copying the chat dashboard, and named it **Sweeper** (same link, version 4: https://claude.ai/artifact/WJCK7xBZPao79mhESu5MVJ).
 - "O que você quer de hoje?" (chips, text, voice) feeds a curadoria do dia made by Claude in the page: up to 5 priorities with why, recommendation and Persona, plus Radar and week notes.
