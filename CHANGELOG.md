@@ -2,6 +2,16 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-11-30 · Hacker (Claude Code) · Sweeper: the morning ritual card set
+After her first real run, Odara asked for the Sweep app to become a morning ritual that adapts the skill instead of copying the chat dashboard, and named it **Sweeper** (same link, version 4: https://claude.ai/artifact/WJCK7xBZPao79mhESu5MVJ).
+- "O que você quer de hoje?" (chips, text, voice) feeds a curadoria do dia made by Claude in the page: up to 5 priorities with why, recommendation and Persona, plus Radar and week notes.
+- Agenda in two columns, Hoje | Semana, grouped; the week shows only what matters (no routines, task blocks or Fortis).
+- Inbox in three explicit states: done alone, waiting for her (grouped cards), decided by her. Fixed "🆕 Novos 0": this Gmail connector ignores the epoch form of `after:`; the count now uses the day of the last run and says so.
+- Comment and voice on every card and priority; "mandar para Persona" as 👀 FYI or 🫵 Action Needed (Noticeboard note with email references only, G22; Action Needed also adds 🔥 in Gmail).
+- "Revisar inbox parada" for read or old mail, protected included, grouped by sender; protected mail leaves the inbox only by her explicit choice, with its category and no retention. ↻ Atualizar reruns everything.
+- Skills: Sweep page names the Sweeper and describes the ritual (Trigger updated); Check Interativo gains "Card sets: one experience per purpose" (Tickets, Sweeper; one-off sets live in tickets).
+- Tested with a fictional mailbox (15 checks).
+
 ## 2026-11-29 · Hacker (Claude Code) · Sweep rules restored, Sweep app rebuilt
 Another chat built an "Odyssey Sweep" card app that dropped the approved rules (Trash as default for promotions, Santander promotions suggested for Trash, security notices suggested for archive, no labels, copy-paste report, real email subjects stored in the page). Odara asked Hacker to restore the rules and improve navigation and grouping. Handled under the regression ticket https://app.notion.com/p/426107b19b498178a89bddb76ad7b479 (now In Progress).
 - **Sweep app rebuilt at the same link** (https://claude.ai/artifact/WJCK7xBZPao79mhESu5MVJ, version 3; Gmail, Google Calendar and Notion grants). On open: live label lookup, cleanup of approved categories only (Pinterest, Eventos promotions: category + Pré-Arquivo/30 dias, out of the inbox, read), today's agenda grouped (blocks of the same activity in one line, Fortis busy only), the four Gmail metrics. Then one card per decision: security notices ("foi você?"), promotions, news digests, tests, unclassified one by one; each answer applied in Gmail. Protected classes and the Santander / DiR exclusion never touched; no Trash; nothing sent. Closing writes Last real run and a counts-only line in the pilot ticket.
