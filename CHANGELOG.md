@@ -2,6 +2,13 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-11-30 · Hacker (Claude Code) · Sweeper in three acts
+Odara approved the three-act proposal from the UX page "Por trás do Sweeper" (https://claude.ai/artifact/5ArtuJFzeM9G9oqsCdtEzR). Sweeper version 6, same link.
+- **Chegar:** greeting, the day's sentence, today's agenda grouped, "✓ Já arquivei N sozinho" with Desfazer (puts the mail back in the inbox), one button "N coisas pedem você · ~X min". Focus for the day and the week are folded, optional. The curadoria starts on open and is cached for the day (redone only on ↻ or a new focus).
+- **Decidir:** one card per screen, "Faltam N": the day's priorities first (Mandar para a Persona recommended, or Eu cuido), then the email groups. At most three options plus Agora não; swipe right = recommended, left = agora não; every action waits 5 s with Desfazer before it reaches Gmail or the Noticeboard; "👤 Mandar para…" on every card.
+- **Sair:** a short close (Lori-toned sentence, counts, the week in three lines), the run recorded in Notion on arrival, "Bom dia ✓" marks the ritual done for the day; details and the inbox review live under "Ver mais".
+- Tested with a fictional mailbox (14 checks).
+
 ## 2026-11-30 · Hacker (Claude Code) · floating feedback button
 Odara wants experience feedback kept apart from day-to-day answers, on every page Hacker builds for her.
 - Reusable snippet `tools/odyssey-feedback-button.html`: a floating "💬 Feedback" button opens a sheet (🐞 não funcionou / 💡 ideia / 🤔 confuso, text, 🎤 where the page can dictate). "Mandar pro Hacker" sends it as a claude.ai comment to Claude (wakes the Hacker session that published the page while it is alive) and always leaves an Action Needed Noticeboard note to Hacker, so a later session finds it.
