@@ -2,6 +2,12 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-11-29 · Hacker (Claude Code) · Sweep rules restored, Sweep app rebuilt
+Another chat built an "Odyssey Sweep" card app that dropped the approved rules (Trash as default for promotions, Santander promotions suggested for Trash, security notices suggested for archive, no labels, copy-paste report, real email subjects stored in the page). Odara asked Hacker to restore the rules and improve navigation and grouping. Handled under the regression ticket https://app.notion.com/p/426107b19b498178a89bddb76ad7b479 (now In Progress).
+- **Sweep app rebuilt at the same link** (https://claude.ai/artifact/WJCK7xBZPao79mhESu5MVJ, version 3; Gmail, Google Calendar and Notion grants). On open: live label lookup, cleanup of approved categories only (Pinterest, Eventos promotions: category + Pré-Arquivo/30 dias, out of the inbox, read), today's agenda grouped (blocks of the same activity in one line, Fortis busy only), the four Gmail metrics. Then one card per decision: security notices ("foi você?"), promotions, news digests, tests, unclassified one by one; each answer applied in Gmail. Protected classes and the Santander / DiR exclusion never touched; no Trash; nothing sent. Closing writes Last real run and a counts-only line in the pilot ticket.
+- **Sweep skill reconciled:** Cleanup is the default (28/11 decision; "ambiguous → Review" removed from Trigger, callout and step 1); grouped calendar blocks; grouping rule for decisions; the app as a delivery surface; decision log rows for 28/11 and 29/11. Unread rule confirmed as the 24/11 one. Open decision kept: a category for commercial promotions and news digests.
+- Tested with a fictional mailbox (22 checks). Proof of a real run still pending.
+
 ## 2026-11-28 · Hacker (Claude Code) · room mode for Persona chats
 From Lori's ticket "Reconcile Open a Room with @ with the Persona handoff workflow" (https://app.notion.com/p/426107b19b498178aa4fff9519ce7901), approved by Odara.
 - **Hand Off to Persona** gains a room mode ("abrir sala com @Lola e @Cap"): each Persona reads its page and inbox first, labeled messages, each from its own sources, writes only on Odara's ask (G21), continuation through the Noticeboard, a closing line per Persona. Status On Draft → Active; Mission, Trigger and Use Cases updated.
