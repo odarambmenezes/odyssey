@@ -2,6 +2,13 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-12-01 (later) · Hacker (Claude Code)
+The Far East Expedition deck made playable in the tickets panel, with no panel code change.
+- **Deck:** Cap · The Far East Expedition — Discovery v2 (13 cards). Each of the 10 new cards gained a `video` (YouTube link plus a cover published next to the panel) so it renders as a discovery card; ids, options and Cap's text unchanged. https://app.notion.com/p/429107b19b498137a9e4e8a1bc7b70bd
+- **Media:** 10 video covers in `artifacts/tickets-panel/media/fe/`, published as panel version 15. Wikimedia was rate-limiting, so new photos were skipped by Odara's call (video cover or links first, photos later for the cards that matter most).
+- **Tested** at iPhone 13 and desktop sizes against the exact deck JSON: all 13 cards render as discovery cards, every cover loads, no horizontal scroll, a full run saves 13 answers.
+- Deck copy: `artifacts/tickets-panel/far-east-deck.json`.
+
 ## 2026-12-01 · Hacker (Claude Code)
 Multimedia discovery cards for the Project HK deck in the tickets panel, approved by Odara as a one-off change to the frozen panel.
 - **Tickets panel v14:** https://claude.ai/artifact/3JAv7SUbpTZDeTTHQeSCQg. `choice` cards that carry `media` or `video` render as discovery cards: a swipeable photo strip with the title on the image, quick facts (place, dates, cost, a dashed "to confirm" chip), a three-level interest meter (same option labels, same answer contract), and links to the official source, Google Maps, a short video and, where photos are missing, an external gallery. Photo credits sit in a collapsible list. Every other card is unchanged: a browser test found ordinary yes/no and choice cards byte-identical to the previous version.
