@@ -1,0 +1,888 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Odyssey Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Copy of the live Check Interativo look; only the data layer changes (Notion instead of the artifact store).
+   LAYOUT: one centred column, big thumb-side actions */
+:root{color-scheme:light dark;
+--bg:light-dark(#0f3d45,#08262c);--card:light-dark(#fbfaf6,#152f35);--ink:light-dark(#14262b,#eef3f1);
+--muted:light-dark(#5b6d70,#9db3b2);--yes:#1f9e7c;--no:#d23f3d;--accent:#f2c14e;--line:light-dark(#e3e0d6,#2a4c52);--pick:light-dark(#e4f5ef,#173f3a);
+--head:#eef3f1;--headsub:#b9d3d0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;
+display:flex;flex-direction:column;align-items:center;padding:20px 16px 28px;min-height:100vh}
+header{width:100%;max-width:540px;color:var(--head);display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:8px}
+h1{font:700 26px/1.1 Sora,sans-serif;margin:0}
+.sub{color:var(--headsub);font-size:14px;margin-top:4px}
+.count{font:600 14px Sora,sans-serif;color:var(--accent);white-space:nowrap}
+.conn{width:100%;max-width:540px;color:var(--headsub);font-size:13px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.conn button{font:600 13px Sora,sans-serif;min-height:34px;padding:4px 12px;border-radius:10px;border:2px solid #ffffff44;background:transparent;color:var(--head);cursor:pointer}
+.bar{width:100%;max-width:540px;height:6px;border-radius:3px;background:#ffffff22;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.deck{position:relative;width:100%;max-width:540px;min-height:420px;display:grid}
+.card{grid-area:1/1;background:var(--card);border-radius:22px;padding:24px 22px;display:flex;flex-direction:column;
+box-shadow:0 18px 40px #0006;touch-action:pan-y;user-select:none;will-change:transform;position:relative}
+.card.drag{cursor:grab}
+.card.back{transform:scale(.95) translateY(16px);opacity:.55;pointer-events:none;overflow:hidden}
+.card.back>*{visibility:hidden}
+.card.fly{transition:transform .35s ease,opacity .35s}
+.card.reset{transition:transform .25s ease}
+.tag{font:600 12px Sora,sans-serif;color:var(--muted)}
+.kind{float:right;font:600 12px Sora,sans-serif;color:var(--muted)}
+.card h2{font:700 clamp(21px,5.2vw,25px)/1.22 Sora,sans-serif;margin:10px 0 10px;text-wrap:balance}
+.card p{margin:0 0 10px}
+.opts{display:grid;gap:10px;margin:6px 0 4px}
+.opt{font:600 16px "Nunito Sans",sans-serif;text-align:left;min-height:52px;padding:11px 14px;border-radius:14px;border:2px solid var(--line);
+background:transparent;color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);margin-top:1px;display:grid;place-items:center;font-size:14px;color:#fff}
+.opt.radio .box{border-radius:50%}
+.opt[aria-pressed=true]{border-color:var(--yes);background:var(--pick)}
+.opt[aria-pressed=true] .box{background:var(--yes);border-color:var(--yes)}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.voice{margin-top:10px}
+.voice.hidden{display:none}
+textarea{width:100%;font:16px "Nunito Sans",sans-serif;border-radius:12px;border:2px solid var(--line);padding:10px;background:transparent;color:var(--ink);min-height:84px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--yes)}
+.vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mic{font:600 15px Sora,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mic.live{background:var(--no);border-color:var(--no);color:#fff}
+.vhint{font-size:13px;color:var(--muted)}
+.partial{font-size:14px;color:var(--muted);font-style:italic}
+.effect{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--muted)}
+.effect b{color:var(--ink)}
+.stamp{position:absolute;top:20px;font:700 22px Sora,sans-serif;padding:4px 12px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none;background:var(--card)}
+.stamp.y{right:18px;color:var(--yes);transform:rotate(10deg)}
+.stamp.n{left:18px;color:var(--no);transform:rotate(-10deg)}
+.controls{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{width:66px;height:66px;border-radius:50%;border:0;font:700 26px Sora,sans-serif;cursor:pointer;color:#fff;box-shadow:0 8px 20px #0005}
+.btn.no{background:var(--no)}.btn.yes{background:var(--yes)}
+.btn.small{width:48px;height:48px;font-size:18px;background:#ffffff1f;color:var(--head);box-shadow:none}
+.pillbtn{font:700 16px Sora,sans-serif;min-height:52px;padding:10px 22px;border-radius:26px;border:0;cursor:pointer}
+.pillbtn.ok{background:var(--yes);color:#fff}.pillbtn.skip{background:#ffffff1f;color:var(--head)}
+.btn:focus-visible,.pillbtn:focus-visible,.conn button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.hint{color:var(--headsub);font-size:13px;margin-top:12px;text-align:center;max-width:540px}
+.empty{grid-area:1/1;background:var(--card);border-radius:22px;padding:24px 22px}
+.empty h2{font:700 22px/1.2 Sora,sans-serif;margin:0 0 8px}
+.done{background:var(--card);border-radius:22px;padding:24px 22px;width:100%;max-width:540px}
+.done h2{font:700 25px/1.15 Sora,sans-serif;margin:0 0 4px}
+.meta{color:var(--muted);font-size:14px}
+.tally{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.tally span{font:700 14px Sora,sans-serif;padding:6px 12px;border-radius:10px;background:var(--pick)}
+.done ol{padding:0;margin:12px 0;list-style:none;counter-reset:q}
+.done li{padding:11px 0;border-bottom:1px solid var(--line);counter-increment:q;cursor:pointer;border-radius:8px}
+.done li:hover{background:var(--pick)}
+.done li:focus-visible{outline:3px solid var(--accent)}
+.done li .q{font-weight:700}
+.done li .q::before{content:counter(q) ". ";color:var(--muted)}
+.ans{display:inline-block;margin-top:4px;font:700 13px Sora,sans-serif;padding:3px 9px;border-radius:8px;color:#fff;background:#3a7ca5}
+.ans.s{background:var(--yes)}.ans.n{background:var(--no)}.ans.p{background:#7a8a8c}
+.li-note{display:block;color:var(--muted);font-size:15px;margin-top:4px;white-space:pre-wrap}
+.edit{float:right;font:600 13px Sora,sans-serif;color:var(--muted);margin-left:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.act{font:600 15px Sora,sans-serif;min-height:46px;padding:10px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--bg);color:#fff}
+.act.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.status{font-size:14px;color:var(--muted);margin-top:10px}
+.status.ok{color:var(--yes);font-weight:700}
+.status.err{color:var(--no);font-weight:700}
+.map{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:540px;margin:-4px 0 14px}
+.chip{min-width:36px;height:36px;padding:0 6px;border-radius:10px;border:2px solid #ffffff33;background:transparent;color:#cfe2df;font:600 13px Sora,sans-serif;cursor:pointer}
+.chip.ok{background:var(--yes);border-color:var(--yes);color:#fff}
+.chip.skip{background:var(--accent);border-color:var(--accent);color:#14262b}
+.chip.cur{outline:3px solid #fff;outline-offset:2px}
+.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.reply{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pick);display:flex;flex-direction:column;gap:4px}
+.reply.err{background:transparent;border:2px solid var(--no)}
+.reply .rh{font:600 13px Sora,sans-serif;color:var(--muted)}
+.reply .rt{white-space:pre-wrap}
+.retry{align-self:flex-start;font:600 13px Sora,sans-serif;min-height:36px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+header{flex-wrap:wrap;align-items:flex-start}
+header>div:first-child{flex:1 1 220px}
+@media (max-width:600px){body{padding:16px 12px 24px}h1{font-size:22px}.count{white-space:normal;align-self:flex-start}.card{padding:20px 16px}.card h2{font-size:clamp(19px,5.6vw,23px)}.lane{padding:12px 12px 4px}}
+@media (prefers-reduced-motion:reduce){.card.fly,.card.reset,.bar i{transition:none}}
+</style>
+<style>
+.panel{width:100%;max-width:540px;display:flex;flex-direction:column;gap:14px}
+.summary{display:flex;gap:8px;flex-wrap:wrap}
+.summary .chip{font:700 14px Sora,sans-serif;min-height:44px;padding:7px 12px;border-radius:12px;background:#ffffff1a;color:var(--head);border:2px solid transparent;cursor:pointer}
+.summary .chip b{color:var(--accent)}
+.summary .chip[aria-pressed=true]{border-color:var(--accent);background:#ffffff2e}
+.summary .chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fbar button{font:600 14px Sora,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:var(--head);cursor:pointer}
+.fbar span{font:600 14px Sora,sans-serif;color:var(--headsub)}
+#count{cursor:pointer}
+.menu{display:flex;flex-direction:column;gap:10px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:14px 16px;border-radius:18px;background:var(--card);color:var(--ink);border:0;text-align:left;cursor:pointer}
+.mrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mrow.primary{background:var(--accent);color:#14262b;min-height:96px}
+.mrow .mi{font-size:28px;line-height:1}
+.mrow .mt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mrow .mt b{font:700 17px/1.25 Sora,sans-serif}
+.mrow.primary .mt b{font-size:20px}
+.mrow .mt small{font:14px/1.3 "Nunito Sans",sans-serif;color:var(--muted)}
+.mrow.primary .mt small{color:#14262bcc}
+.mrow .mn{font:700 24px Sora,sans-serif}
+.mrow.dim{opacity:.6}
+body.focus header{display:none}
+.saved{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center;padding:10px 4px 8px}
+.saved .big{font-size:54px;line-height:1}
+.saved h2{font:700 22px/1.25 Sora,sans-serif;margin:0}
+.saved p{margin:0;color:var(--muted)}
+.saved .go{justify-content:center}
+.saved .go button{min-height:56px;font-size:17px;flex:1 1 200px}
+.saved .go button.alt{color:var(--ink);border-color:var(--line)}
+.saved ul{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:1px solid var(--line);text-align:left;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.syncbar{font:600 14px Sora,sans-serif;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.syncbar.ok{background:#1f9e7a33;color:var(--head)}
+.syncbar.wait{background:#f3c35033;color:var(--head)}
+.syncbar button{font:700 14px Sora,sans-serif;min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid #ffffff66;background:transparent;color:var(--head);cursor:pointer}
+body.focus .lane>h3{display:none}
+body.focus .fbar{position:sticky;top:0;z-index:5;background:var(--bg,#0f3d47);padding:8px 0}
+.lane{background:var(--card);border-radius:18px;padding:14px 14px 6px}
+.lane h3{font:700 15px Sora,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.lane h3 small{font:600 12px Sora,sans-serif;color:var(--muted)}
+.tk{width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:11px 2px;cursor:pointer;color:var(--ink);font:16px "Nunito Sans",sans-serif;display:flex;flex-direction:column;gap:3px}
+.tk:first-of-type{border-top:0}
+.tk:hover{background:var(--pick)}
+.tk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tk .tt{font-weight:700;line-height:1.3}
+.tk .tm{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:700 11px Sora,sans-serif;padding:2px 7px;border-radius:7px;background:var(--pick);color:var(--ink)}
+.pill.hi{background:var(--no);color:#fff}
+.more{font:600 13px Sora,sans-serif;background:transparent;border:0;color:var(--muted);padding:8px 2px 10px;cursor:pointer}
+.backbar{width:100%;max-width:540px;display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.backbar button{font:600 14px Sora,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #ffffff44;background:transparent;color:var(--head);cursor:pointer}
+.backbar a{color:var(--headsub);font-size:13px}
+.why{width:100%;max-width:540px;color:var(--headsub);font-size:14px;margin:-4px 0 12px}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{font:700 15px Sora,sans-serif;min-height:48px;padding:8px 16px;border-radius:14px;border:0;cursor:pointer;background:var(--accent);color:#14262b}
+.go button.alt{background:transparent;color:var(--head);border:2px solid #ffffff55}
+.go button:disabled{opacity:.45;cursor:default}
+.pill.ncards{background:var(--accent);color:#14262b}
+.lane.inline{padding:14px}
+.ihead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px}
+.ihead .it{font:700 15px/1.3 Sora,sans-serif}
+.ihead .im{font-size:13px;color:var(--muted)}
+.ihead button{font:600 13px Sora,sans-serif;background:transparent;border:0;color:var(--muted);cursor:pointer;padding:4px 0}
+#inlineSlot #ticket{align-items:stretch!important}
+#inlineSlot .backbar,#inlineSlot .why,#inlineSlot .bar{display:none}
+#inlineSlot .deck{min-height:0;max-width:none}
+#inlineSlot .card{box-shadow:none;border:2px solid var(--line);padding:18px 16px;border-radius:18px}
+#inlineSlot .card.back{display:none}
+#inlineSlot .card h2{font-size:clamp(19px,4.6vw,22px)}
+#inlineSlot .controls{margin-top:14px;gap:10px}
+#inlineSlot .btn{width:56px;height:56px;font-size:22px}
+#inlineSlot .map{justify-content:flex-start;margin-bottom:8px}
+.queue{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.queue span.ql{font:600 12px Sora,sans-serif;color:var(--muted);width:100%}
+.qchip{font:600 13px "Nunito Sans",sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;text-align:left}
+.qchip[aria-current=true]{border-color:var(--accent);background:var(--pick)}
+.qchip small{color:var(--muted);font-weight:400}
+.rest{text-align:center;padding:18px 6px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.rest h2{font:700 21px/1.25 Sora,sans-serif;margin:0}
+.rest .go button.alt{color:var(--ink);border-color:var(--line)}
+.pill.stale{background:#f6d7c3;color:#7a3511}
+.pill.np{background:#f3d1d1;color:#7a1f1f}
+.opt.rec{border-color:var(--accent)}
+.rectag{font:700 11px Sora,sans-serif;color:#14262b;background:var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:#14262b;color:#eef3f1;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font:600 15px Sora,sans-serif;box-shadow:0 10px 30px #0007;z-index:20;max-width:calc(100% - 32px)}
+.toast button{font:700 14px Sora,sans-serif;background:transparent;border:2px solid #ffffff55;color:#eef3f1;border-radius:10px;min-height:38px;padding:4px 12px;cursor:pointer}
+.endscreen{width:100%;max-width:540px;background:var(--card);border-radius:22px;padding:28px 22px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.endscreen h2{font:700 26px/1.2 Sora,sans-serif;margin:0}
+.endscreen .go{justify-content:center}
+.endscreen .go button.alt{color:var(--ink);border-color:var(--line)}
+.co{width:100%;max-width:540px;display:flex;flex-direction:column;gap:12px}
+.co pre{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:0;max-height:55vh;overflow:auto}
+.co .go button.alt{color:var(--head)}
+</style>
+
+<header>
+  <div><h1 id="title">Tickets</h1><div class="sub" id="sub">O que espera por você no Odyssey</div></div>
+  <div class="count" id="count"></div>
+</header>
+<div class="conn"><span id="conn">Conectando ao Notion…</span><button id="reload" type="button">Atualizar</button></div>
+
+<section class="panel" id="list"></section>
+
+<section class="co" id="checkout" hidden>
+  <div class="backbar"><button id="coBack" type="button">← Tickets</button></div>
+  <div class="why" id="coWhy">Um relatório só, para colar no chat do Hacker (Claude Code). Ele faz o que é dele e deixa nota no Noticeboard para as outras Personas.</div>
+  <pre id="coText">Montando o relatório…</pre>
+  <div class="go"><button id="coCopy" type="button">Copiar para o Hacker</button><button class="alt" id="coDeliver" type="button">Já colei: marcar entregue</button></div>
+  <div class="status" id="coStatus" style="color:var(--headsub)"></div>
+</section>
+
+<section class="endscreen" id="endscreen" hidden>
+  <h2>Navio em ordem.<br>Pode ir pra terra.</h2>
+  <p class="meta" id="endMeta"></p>
+  <div class="go"><button id="endCheckout" type="button">Ir para o checkout</button><button class="alt" id="endBack" type="button">Voltar aos tickets</button></div>
+</section>
+<div class="toast" id="toast" hidden><span id="toastText">Ordem dada</span><button id="toastUndo" type="button">Desfazer</button></div>
+
+<section id="ticket" hidden style="width:100%;display:flex;flex-direction:column;align-items:center">
+  <div class="backbar"><button id="back" type="button">← Tickets</button><button id="skipTicket" type="button" hidden>Pular este ticket</button><a id="openNotion" href="#" target="_blank" rel="noopener">Abrir no Notion</a></div>
+  <div class="why" id="why"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <nav class="map" id="map" aria-label="Ir para uma carta"></nav>
+  <div class="deck" id="deck"></div>
+  <div class="controls" id="controls"></div>
+  <div class="hint" id="hint"></div>
+  <section class="done" id="done" hidden>
+    <h2>Suas respostas</h2>
+    <div class="meta" id="rmeta"></div>
+    <div class="tally" id="tally"></div>
+    <ol id="sum"></ol>
+    <div class="status" id="saved"></div>
+    <div class="row">
+      <button class="act" id="send" type="button">Gravar no ticket</button>
+      <button class="act" id="sendNext" type="button" hidden>Gravar e seguir →</button>
+      <button class="act ghost" id="copy" type="button">Copiar</button>
+      <button class="act ghost" id="again" type="button">Rever do começo</button>
+    </div>
+  </section>
+</section>
+
+<script>
+{
+const NOTION="Notion";
+const VIEW="view://424107b1-9b49-8182-9261-000c4814c9e8";
+const CREW={"3fe107b19b4980aaabbee3096706ac52":"Hacker","401107b19b49801db951e8660ae0f868":"Gibbs","3fe107b19b4980809e73e3c5427afcb3":"Lori","3fe107b19b4980f6addcec870cbe6619":"Chatty","3fe107b19b498060a016d4fed2302a75":"Cap","3fe107b19b498079a765c953d74b9e7d":"Jaume","3fe107b19b4980e39dd8d90ba7d576ec":"Lola","3fe107b19b4980c68107d5ac80866ff1":"Bardim","3fe107b19b4980d1aa7dd5805ded2b71":"Calê","3fe107b19b49803b8dfbdd7eaf1167c8":"Beastmaster","3fe107b19b49808c8150e291a01537a6":"Clau","401107b19b49803c8b22f3a70d6aa96c":"Marty","3fe107b19b49809187d2d4aa5fb5e3b4":"Yaikes","40a107b19b498185bce6c42c1245646e":"Resumé","401107b19b498038ad8fc9138316c250":"The Cook","40a107b19b4981e2a936d4eccf57c2bd":"Ratz"};
+const PERSONAS={lori:{name:"Lori",page:"3fe107b19b4980809e73e3c5427afcb3"},gibbs:{name:"Gibbs",page:"401107b19b49801db951e8660ae0f868"}};
+const KIND={yesno:"sim / não",choice:"escolha uma",multi:"várias",open:"resposta livre"};
+const LANES=[["cards","🃏 Com cartas, esperando você",t=>t.status==="Ready"&&t.cards>0],["wait","🫵 Para você fazer",t=>t.status==="Ready"&&!(t.cards>0)],["persona","👀 Com a tripulação",t=>t.status==="In Progress"],["blocked","⛔ Travado",t=>t.status==="Blocked"],["idea","💡 Ideias",t=>t.status==="Idea"],["closed","✅ Fechados",t=>t.status==="Done"]];
+const LATER="agora não";
+const IMP={High:0,Medium:1,Low:2};
+
+let mcp=null,sample=null,dict=null,listening=false;
+let tickets=[],open={cards:true,wait:true,persona:false,blocked:false,idea:false,closed:false},loadedAt=null;
+let session=null; // {queue:[ids], max, done:0, skipped:0}
+let toastTimer=null,undoK=null;
+let cur=null; // {row,pageId,text,deck,deckDefault,answersRaw}
+let deck={id:"",cards:[]},i=0,answers=[],sel=new Set(),back2rep=false,visited=new Set(),lastSent=false,replies={},inflight={},personaCtx={};
+
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cards=()=>Array.isArray(deck.cards)?deck.cards:[];
+const allDone=()=>cards().length>0&&cards().every((c,k)=>answers[k]);
+const firstOpen=()=>{const k=cards().findIndex((c,j)=>!answers[j]);return k<0?cards().length:k};
+const idOf=u=>String(u||"").replace(/-/g,"").match(/([0-9a-f]{32})/)?.[1]||"";
+const idsOf=v=>{let a=v;if(typeof a==="string"){try{a=JSON.parse(a)}catch(e){a=[]}}return (Array.isArray(a)?a:[]).map(idOf).filter(Boolean)};
+const names=v=>{let a=v;if(typeof a==="string"){try{a=JSON.parse(a)}catch(e){a=[]}}return (Array.isArray(a)?a:[]).map(u=>CREW[idOf(u)]||"Persona")};
+const setConn=(t,err)=>{const c=$("conn");c.textContent=t;c.style.color=err?"var(--accent)":""};
+
+function errText(e){
+  const c=e&&e.code;
+  if(c==="needs_reauth")return "O Notion precisa ser reconectado: claude.ai → Settings → Connectors.";
+  if(c==="server_not_connected")return "O Notion não está conectado nesta conta: claude.ai → Settings → Connectors.";
+  if(c==="selection_required")return "Há mais de um Notion conectado: escolha um no aviso do claude.ai.";
+  if(c==="not_in_manifest"||c==="approval_required")return "Este painel ainda não tem permissão para usar o Notion. Toque em “Atualizar” e permita.";
+  if(c==="blocked_by_policy")return "A política da organização bloqueia o Notion neste painel.";
+  if(c==="server_unavailable")return "O Notion não respondeu agora. Tente de novo em instantes.";
+  if(c==="tool_error")return "O Notion recusou a operação: "+(e.message||"").slice(0,160);
+  return "Não consegui falar com o Notion ("+(c||"erro")+").";
+}
+const textOf=p=>typeof p==="string"?p:(p&&typeof p.text==="string"?p.text:"");
+
+/* ---------- lista de tickets ---------- */
+async function loadTickets(){
+  if(!mcp){setConn("Sem acesso ao Notion nesta visualização. Abra o painel no claude.ai.",true);renderList();return}
+  try{
+    const r=await mcp.callTool(NOTION,"notion-query-data-sources",{data:{mode:"view",view_url:VIEW,page_size:100}},{cache:false});
+    const p=r.payload;const rows=(p&&Array.isArray(p.results))?p.results:[];
+    tickets=rows.map(x=>({id:idOf(x.url),url:x.url,title:x.Task||"(sem título)",status:x.Status||"",needs:x["Needs Odara"]||"",impact:x.Impact||"",why:x["Why it matters"]||"",by:names(x["Requested by"]),byIds:idsOf(x["Requested by"]),to:names(x.Assignee),edited:x["Last edited time"]||"",deadline:x["date:Deadline:start"]||"",cards:+x.Cards||0,answeredOn:x["date:Answered on:start"]||"",deliveredOn:x["date:Delivered on:start"]||"",proof:x.Proof||""}));
+    loadedAt=new Date();
+    const ready0=new Set(tickets.filter(t=>t.status==="Ready").map(t=>t.id));
+    for(const t of tickets)if(t.status==="Ready"&&answeredHere(t.id)){t.status="In Progress";t.answeredOn=t.answeredOn||today()}
+    try{localStorage.setItem("odyssey-tickets-cache-v2",JSON.stringify({at:Date.now(),tickets}))}catch(e){}
+    prefetchDecks();
+    (async()=>{const l=ledger();for(const id of ready0){const e=l[id];if(!e||!e.complete)continue;try{await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_properties",properties:{Status:"In Progress","date:Answered on:start":today(),"date:Answered on:is_datetime":0,"date:Delivered on:start":today(),"date:Delivered on:is_datetime":0}});const t=tickets.find(x=>x.id===id);if(t)await deliver(t)}catch(x){}}})();
+    setConn("Atualizado às "+loadedAt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+".");
+  }catch(e){
+    let c=null;try{c=JSON.parse(localStorage.getItem("odyssey-tickets-cache-v2")||"null")}catch(x){}
+    if(c&&Array.isArray(c.tickets)&&c.tickets.length){if(!tickets.length)tickets=c.tickets;setConn("Sem sinal: mostrando a cópia guardada de "+new Date(c.at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+". Suas respostas ficam no celular até o sinal voltar.",true)}
+    else setConn(errText(e),true);
+  }
+  renderList();
+}
+const PKEY="odyssey-tickets-page2-";
+async function prefetchDecks(){
+  for(const t of tickets.filter(LANES[0][2])){
+    try{const k=PKEY+t.id;const old=JSON.parse(localStorage.getItem(k)||"null");if(old&&old.edited===t.edited)continue;
+      const r=await mcp.callTool(NOTION,"notion-fetch",{id:t.id},{cache:false});localStorage.setItem(k,JSON.stringify({edited:t.edited,text:textOf(r.payload)}))}catch(e){}
+  }
+}
+function age(iso){if(!iso)return "";const d=Math.floor((Date.now()-new Date(iso))/864e5);return d<=0?"hoje":d+"d"}
+function renderList(){
+  const L=$("list");
+  const counts=Object.fromEntries(LANES.map(([k,,f])=>[k,tickets.filter(f).filter(t=>k!=="cards"||!answeredHere(t.id)).length]));
+  const co=coList().length;
+  $("count").textContent=counts.cards?counts.cards+" com cartas":"";
+  if(filter&&!LANES.some(([k])=>k===filter))filter=null;
+  let h="";
+  document.body.classList.toggle("focus",!!filter);wake(filter==="cards");
+  h+=syncBarHTML();
+  if(filter){const lab=LANES.find(([k])=>k===filter)[1];h+=`<div class="fbar"><button type="button" id="fAll">← Menu</button><span>${esc(lab)} · ${counts[filter]}</span></div>`}
+  else h+=menuHTML(counts,co);
+  if(!tickets.length&&loadedAt)h+=`<div class="lane"><h3>Nenhum ticket</h3><p class="meta">Quando uma Persona precisar de você, o ticket aparece aqui.</p></div>`;
+  for(const [k,label,f] of LANES){
+    if(!filter||k!==filter)continue;
+    let list=tickets.filter(f);
+    if(k==="closed")list=list.sort((a,b)=>String(b.edited).localeCompare(String(a.edited))).slice(0,filter?40:10);
+    if(!list.length){if(filter)h+=`<div class="lane"><h3>${esc(label)} <small>0</small></h3><p class="meta">Nada aqui agora.</p></div>`;continue}
+    if(k==="cards"){h+=inlineLaneHTML(list);continue}
+    h+=`<div class="lane"><h3>${esc(label)} <small>${list.length}${k==="closed"?" recentes":""}</small></h3>`;
+    if(open[k]||filter===k){
+      h+=list.map(t=>`<button class="tk" type="button" data-id="${esc(t.id)}"><span class="tt">${esc(t.title)}</span><span class="tm">${t.impact==="High"?`<span class="pill hi">🔺 alta</span>`:""}<span>${esc(t.by.length?t.by.join(", ")+" pediu":"você abriu")}</span>${t.to.length?`<span>· com ${esc(t.to.join(", "))}</span>`:""}<span>· ${esc(age(t.edited))}</span>${t.deadline?`<span>· prazo ${esc(t.deadline)}</span>`:""}${k==="cards"?`<span class="pill ncards">${t.cards} ${t.cards>1?"cartões":"cartão"} · ~${Math.max(1,Math.round(t.cards*.5))} min</span>`:""}${(k==="cards"||k==="wait")&&stale(t)?`<span class="pill stale">parado há ${esc(age(t.edited))}</span>`:""}${k==="closed"&&!t.proof?`<span class="pill np">sem prova</span>`:""}</span></button>`).join("");
+      if(!filter)h+=`<button class="more" type="button" data-lane="${k}">recolher</button>`;
+    }else h+=`<button class="more" type="button" data-lane="${k}">mostrar ${list.length}</button>`;
+    h+=`</div>`;
+  }
+  const tk=$("ticket");if(tk.parentNode!==document.body){tk.hidden=true;document.body.appendChild(tk)}
+  L.innerHTML=h;
+  attachInline();
+  L.querySelectorAll(".tk").forEach(b=>b.onclick=()=>nav("#t-"+b.dataset.id));
+  L.querySelectorAll(".more").forEach(b=>b.onclick=()=>{open[b.dataset.lane]=!open[b.dataset.lane];renderList()});
+  L.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const f=b.dataset.f;nav(f==="checkout"?"#checkout":(filter===f?"#tudo":"#f-"+f))});
+  if($("fAll"))$("fAll").onclick=()=>nav("#tudo");
+  if($("syncNow"))$("syncNow").onclick=()=>syncPending(true);
+  if(filter)window.scrollTo(0,0);
+}
+
+/* ---------- raia com cartas: o baralho mora na lista ---------- */
+let inline=false,laterIds=new Set(),sitDone=0,restShown=false,savedShown=null,savedNow=[];
+const inlineQueue=()=>tickets.filter(LANES[0][2]).filter(t=>!laterIds.has(t.id)&&!pendingIds().includes(t.id)&&!savedNow.some(x=>x.id===t.id)&&!answeredHere(t.id)).sort((a,b)=>(IMP[a.impact]??3)-(IMP[b.impact]??3)||String(a.edited).localeCompare(String(b.edited)));
+function inlineLaneHTML(all){
+  const q=inlineQueue();
+  let h=`<div class="lane inline"><h3>🃏 Com cartas, esperando você <small>${all.length}</small></h3>`;
+  if(savedShown){
+    const s2=savedShown,more=q.length;
+    h+=`<div class="saved" role="status">`+(s2.queued
+      ?`<div class="big">📱</div><h2>Guardado no celular</h2><p><b>${esc(s2.title)}</b> · ${s2.n} ${s2.n>1?"respostas":"resposta"}.<br>Sem sinal agora: envio sozinho para o Notion assim que o sinal voltar. Pode seguir.</p>`
+      :s2.later?`<div class="big">✅</div><h2>Gravado no Notion</h2><p><b>${esc(s2.title)}</b><br>${s2.n} ${s2.n>1?"respostas":"resposta"} · ${esc(s2.time)} · o que ficou para “agora não” volta depois; o ticket é entregue quando estiver completo</p>`
+      :`<div class="big">✅</div><h2>Gravado e entregue</h2><p><b>${esc(s2.title)}</b><br>${s2.n} ${s2.n>1?"respostas":"resposta"} · ${esc(s2.time)}<br>📬 Recado deixado para <b>${esc(s2.who)}</b> no Noticeboard</p>`)
+      +(more?"":`<p><b>🎉 Rodada fechada.</b> Não há checkout: cada ticket já foi entregue a quem pediu.</p>`)
+      +`<div class="go">${more?`<button type="button" id="goNext">Próximo ticket → <small>(${more})</small></button>`:`<button type="button" id="goMenu2">Voltar ao menu</button>`}${more?`<button class="alt" type="button" id="goMenu3">← Menu</button>`:""}</div>`
+      +(savedNow.length?`<ul>${savedNow.map(x=>`<li>${x.queued?"📱":"✅"} ${esc(x.title)} <span class="meta">· ${esc(x.time)}${x.who&&!x.queued?" · → "+esc(x.who):""}</span></li>`).join("")}</ul>`:"")+`</div>`;
+  }else if(restShown){
+    h+=`<div class="rest"><h2>Navio em ordem.<br>Pode ir pra terra.</h2><p class="meta">${sitDone} ${sitDone===1?"ticket resolvido":"tickets resolvidos"} agora.${q.length?` Ainda há ${q.length} com cartas.`:""}</p><div class="go">${q.length?`<button type="button" id="goOn">Continuar (${q.length})</button>`:""}<button class="alt" type="button" id="restCo">🧾 Ir para o checkout</button></div></div>`;
+  }else if(!q.length){
+    h+=`<p class="meta">Nada com cartas agora${laterIds.size?` (${laterIds.size} ficou para depois)`:""}.</p>`;
+  }else{
+    const c=(openOnly&&q.find(t=>t.id===openOnly))||(cur&&q.find(t=>t.id===cur.pageId)?cur.row:q[0]);
+    h+=`<div class="ihead"><span><span class="it">${esc(c.title)}</span><br><span class="im">${esc(c.by.length?c.by.join(", ")+" pergunta":"Ticket")} · ticket ${q.indexOf(c)+1} de ${q.length}${stale(c)?` · parado há ${esc(age(c.edited))}`:""}</span></span><span><button type="button" id="iSkip">Pular ticket</button> · <a href="${esc(c.url)}" target="_blank" rel="noopener" class="im">Notion</a></span></div>`;
+    h+=`<div id="inlineSlot"></div>`;
+    if(q.length>1)h+=`<div class="queue"><span class="ql">Na fila</span>${q.map(t=>`<button class="qchip" type="button" data-id="${esc(t.id)}" aria-current="${t.id===c.id}">${esc(t.title)} <small>· ${t.cards} ${t.cards>1?"cartões":"cartão"}</small></button>`).join("")}</div>`;
+  }
+  return h+`</div>`;
+}
+function attachInline(){
+  const slot=$("inlineSlot");
+  if($("goOn"))$("goOn").onclick=()=>{restShown=false;sitDone=0;renderList()};
+  if($("goNext"))$("goNext").onclick=()=>{savedShown=null;renderList();window.scrollTo(0,0)};
+  ["goMenu2","goMenu3"].forEach(x=>{if($(x))$(x).onclick=()=>{savedShown=null;nav("#tudo")}});
+  if($("restCo"))$("restCo").onclick=()=>nav("#checkout");
+  if(!slot){inline=false;return}
+  const q=inlineQueue();
+  const want=openOnly&&q.find(t=>t.id===openOnly)?openOnly:(cur&&q.find(t=>t.id===cur.pageId)?cur.pageId:q[0].id);
+  slot.appendChild($("ticket"));$("ticket").hidden=false;inline=true;
+  $("iSkip").onclick=()=>{laterIds.add(want);stopMic();cur=null;renderList()};
+  slot.parentNode.querySelectorAll(".qchip").forEach(b=>b.onclick=()=>{stopMic();cur=null;const id=b.dataset.id;const t=tickets.find(x=>x.id===id);if(t){tickets=[t,...tickets.filter(x=>x!==t)];laterIds.delete(id)}openOnly=id;renderList()});
+  if(openOnly&&q.find(t=>t.id===openOnly)&&(!cur||cur.pageId!==openOnly)){const id=openOnly;openOnly=null;openTicket(id,true);return}
+  openOnly=null;
+  if(!cur||cur.pageId!==want)openTicket(want,true);
+}
+let openOnly=null,filter=null;
+const CHIP={cards:"com cartas",wait:"para você fazer",persona:"com a tripulação",blocked:"travados",idea:"ideias",closed:"fechados"};
+/* navigation: every tap is a route, so the browser's back button works too */
+function nav(h){
+  try{if(location.hash!==h)history.pushState(null,"",h)}catch(e){}
+  goHash(h);
+}
+const homeRoute=()=>filter?"#f-"+filter:"#tudo";
+const SUB={cards:"Uma carta por vez; cada ticket é entregue ao terminar",wait:"Coisas que só você faz",persona:"Entregues; a tripulação está agindo",blocked:"Esperando alguma coisa",idea:"Ainda não estão prontos",closed:"Os últimos fechados"};
+function menuHTML(counts,co){
+  const nCards=tickets.filter(LANES[0][2]).reduce((a,t)=>a+(t.cards||0),0);
+  const rows=LANES.filter(([k])=>k==="cards"||k==="wait"||counts[k]).map(([k,label])=>{
+    const e=label.split(" ")[0],name=label.replace(/^\S+\s/,"").replace(/, esperando você$/,"");
+    const sub=k==="cards"?(counts.cards?`${nCards} cartas em ${counts.cards} tickets · ~${Math.max(1,Math.round(nCards*.5))} min`:"Nada esperando agora"):SUB[k];
+    return `<button class="mrow chip${k==="cards"&&counts.cards?" primary":""}${counts[k]?"":" dim"}" type="button" data-f="${k}"><span class="mi">${e}</span><span class="mt"><b>${k==="cards"&&counts.cards?"Responder cartas":esc(name)}</b><small>${esc(sub)}</small></span><span class="mn">${counts[k]}</span></button>`}).join("");
+  return `<div class="menu">${rows}${co?`<button class="mrow chip" type="button" data-f="checkout"><span class="mi">🧾</span><span class="mt"><b>Checkout antigo</b><small>Respondidos antes da entrega automática</small></span><span class="mn">${co}</span></button>`:""}</div>`;
+}
+/* keep the screen on while answering cards (treadmill mode); ignored where not allowed */
+let wakeLock=null;
+async function wake(on){
+  try{
+    if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}
+    if(!on&&wakeLock){const w=wakeLock;wakeLock=null;await w.release()}
+  }catch(e){wakeLock=null}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&filter==="cards")wake(true)});
+/* drafts: every answer is kept on this device until Notion confirms it */
+const DKEY="odyssey-tickets-draft-";
+function saveDraft(){try{if(cur&&deck.id){const a=answers.map(x=>x||null);if(a.some(Boolean))localStorage.setItem(DKEY+cur.pageId,JSON.stringify({deck:deck.id,answers:a,at:Date.now()}));else localStorage.removeItem(DKEY+cur.pageId)}}catch(e){}}
+function queueDraft(complete){try{if(!cur)return;const d=JSON.parse(localStorage.getItem(DKEY+cur.pageId)||"null")||{deck:deck.id,answers:answers.map(x=>x||null)};d.pending=true;d.complete=complete;d.title=cur.row.title;d.cards=cards().map(c=>c.id);localStorage.setItem(DKEY+cur.pageId,JSON.stringify(d))}catch(e){}}
+function pendingIds(){const out=[];try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(key&&key.startsWith(DKEY)){const d=JSON.parse(localStorage.getItem(key)||"null");if(d&&d.pending)out.push(key.slice(DKEY.length))}}}catch(e){}return out}
+function syncBarHTML(){
+  const p=pendingIds().length,ok=savedNow.filter(x=>!x.queued).length;
+  if(p)return `<div class="syncbar wait" role="status"><span>📱 ${p} ${p>1?"tickets guardados":"ticket guardado"} no celular, esperando sinal</span><button type="button" id="syncNow">Enviar agora</button></div>`;
+  if(ok)return `<div class="syncbar ok" role="status"><span>✅ ${ok} ${ok>1?"tickets gravados":"ticket gravado"} no Notion nesta sessão</span></div>`;
+  return "";
+}
+let syncing=false;
+async function syncPending(manual){
+  if(syncing||!mcp)return;const ids=pendingIds();if(!ids.length)return;syncing=true;
+  if(manual&&$("syncNow"))$("syncNow").textContent="Enviando…";
+  for(const id of ids){
+    let d=null;try{d=JSON.parse(localStorage.getItem(DKEY+id)||"null")}catch(e){}
+    if(!d)continue;
+    try{
+      const r=await mcp.callTool(NOTION,"notion-fetch",{id},{cache:false});const text=textOf(r.payload);const am=text.match(ANS_RE);
+      let prevReplies={};if(am){try{prevReplies=JSON.parse(am[2].replace(/^```(?:json)?\s*\n/,"").replace(/\n```$/,"")).replies||{}}catch(e){}}
+      const clean=x=>String(x??"").replace(/```/g,"'''");
+      const A=(d.answers||[]).filter(Boolean);
+      const data={deck:d.deck,answers:A.map(a=>({id:a.id,type:a.type,title:clean(a.title),answer:clean(a.answer),note:clean(a.note),mention:mentionOf(a.note),picked:Array.isArray(a.picked)?a.picked:null})),complete:!!d.complete,replies:prevReplies,savedAt:new Date().toISOString(),savedFrom:"tickets panel (sent when signal came back)"};
+      const block="```json\n"+JSON.stringify(data)+"\n```";
+      if(am)await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_content",content_updates:[{old_str:am[2],new_str:block}]});
+      else await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"insert_content",content:"## Check · answers\n\nWritten by the tickets panel. Read it, do not edit it.\n\n"+block});
+      if(d.complete){const t=tickets.find(x=>x.id===id);const props={"date:Answered on:start":today(),"date:Answered on:is_datetime":0,"date:Delivered on:start":today(),"date:Delivered on:is_datetime":0};if(!t||t.status==="Ready")props.Status="In Progress";
+        await mcp.callTool(NOTION,"notion-update-page",{page_id:id,command:"update_properties",properties:props});if(t){t.status="In Progress";t.answeredOn=today();t.deliveredOn=today()}
+        await deliver(t||{id,title:d.title||"Ticket",url:"https://app.notion.com/p/"+id,byIds:[]})}
+      dropDraft(id);markAnswered(id,data,!!d.complete);
+      const time=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+      const s0=savedNow.find(x=>x.id===id);if(s0){s0.queued=false;s0.time=time}else savedNow.push({id,title:d.title||"Ticket",time});
+      showToast("Enviado ao Notion ✓ "+(d.title||""),null);
+    }catch(e){break}
+  }
+  syncing=false;
+  if(!$("list").hidden&&!(inline&&cur&&answers.some(Boolean)))renderList();
+}
+setInterval(()=>{if(!document.hidden)syncPending()},30000);
+window.addEventListener("online",()=>syncPending());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncPending()});
+const NOTICE_DS="7cba836a-a6e5-48bf-b8fa-0468fee673d2",HACKER_ID="3fe107b19b4980aaabbee3096706ac52",NKEY="odyssey-tickets-noted";
+const noted=()=>{try{return JSON.parse(localStorage.getItem(NKEY)||"{}")}catch(e){return {}}};
+const whoOf=row=>(row&&row.by&&row.by.length?row.by.join(" e "):"Hacker");
+/* one Noticeboard note per answered ticket, to whoever asked; the answers stay in the ticket (never copied into the note) */
+async function deliver(row){
+  if(!row||!row.id||noted()[row.id])return;
+  const to=row.byIds&&row.byIds.length?row.byIds:[HACKER_ID];
+  await mcp.callTool(NOTION,"notion-create-pages",{parent:{data_source_id:NOTICE_DS},pages:[{properties:{Note:("Odara respondeu: "+row.title).slice(0,120),Priority:"Action Needed",Status:"🆕 New",Odara:"From her",To:to,Source:row.url||("https://app.notion.com/p/"+row.id),"date:Posted on:start":today(),"date:Posted on:is_datetime":0},
+    content:"## Request\n\nOdara answered every card of this ticket in the tickets panel. Her answers are in the ticket, in the \"Check · answers\" block: read them there (they are not copied here), act on them and close the ticket with Proof. Anything that is not yours: leave a note to the right Crew member with the ticket link.\n\n## Resources\n\nTicket: "+(row.url||("https://app.notion.com/p/"+row.id))}]});
+  try{const n=noted();n[row.id]=Date.now();localStorage.setItem(NKEY,JSON.stringify(n))}catch(e){}
+}
+const LKEY="odyssey-tickets-answered";
+function ledger(){try{const l=JSON.parse(localStorage.getItem(LKEY)||"{}");const cut=Date.now()-14*864e5;for(const k in l)if(!l[k]||l[k].at<cut)delete l[k];return l}catch(e){return {}}}
+function markAnswered(id,data,complete){
+  try{const l=ledger();l[id]={at:Date.now(),complete:!!complete,data};localStorage.setItem(LKEY,JSON.stringify(l))}catch(e){}
+  const t=tickets.find(x=>x.id===id);if(t&&complete){t.status="In Progress";t.answeredOn=today();t.deliveredOn=""}
+  try{localStorage.setItem("odyssey-tickets-cache-v2",JSON.stringify({at:Date.now(),tickets}))}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(PKEY+id)||"null");if(c&&c.text){const block="```json\n"+JSON.stringify(data)+"\n```";const am=c.text.match(ANS_RE);c.text=am?c.text.replace(am[2],block):c.text+"\n\n## Check · answers\n\n"+block;localStorage.setItem(PKEY+id,JSON.stringify(c))}}catch(e){}
+}
+const answeredHere=id=>{const e=ledger()[id];return !!(e&&e.complete)};
+/* Notion says Ready but this device saved a complete answer: finish the status change that did not go through */
+async function repairStatuses(){
+  const l=ledger();
+  for(const t of tickets){const e=l[t.id];if(!e||!e.complete||t.status!=="Ready")continue;
+    try{await mcp.callTool(NOTION,"notion-update-page",{page_id:t.id,command:"update_properties",properties:{Status:"In Progress","date:Answered on:start":today(),"date:Answered on:is_datetime":0,"date:Delivered on:start":null}});t.status="In Progress";t.answeredOn=today()}catch(x){}
+  }
+}
+function dropDraft(id){try{localStorage.removeItem(DKEY+id)}catch(e){}}
+function readDraft(id,deckId){try{const d=JSON.parse(localStorage.getItem(DKEY+id)||"null");return d&&d.deck===deckId&&Array.isArray(d.answers)?d.answers:null}catch(e){return null}}
+function showList(){
+  if($("list").hidden||!$("checkout").hidden||!$("endscreen").hidden||(!$("ticket").hidden&&!inline))backToList();
+  else renderList();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+/* deep links: #t-<page id> opens a ticket, #checkout the checkout, #f-<lane> a filter, #tudo everything */
+function goHash(h){
+  h=typeof h==="string"?h:String(location.hash||"");
+  if(h==="#checkout"){openCheckout();return}
+  const f=h.match(/^#f-([a-z]+)$/);
+  if(f||h===""||h==="#"||h==="#tudo"){filter=f&&LANES.some(([k])=>k===f[1])?f[1]:null;showList();return}
+  const m=h.match(/^#t-([0-9a-f]{32})$/);if(!m||!tickets.length)return;
+  const id=m[1],t=tickets.find(x=>x.id===id);if(!t){setConn("Esse ticket não está na fila agora.");return}
+  if(LANES[0][2](t)){
+    if(!$("ticket").hidden&&!inline)backToList();
+    stopMic();cur=null;laterIds.delete(id);restShown=false;openOnly=id;filter="cards";renderList();
+    const lane=document.querySelector(".lane.inline");if(lane)lane.scrollIntoView({block:"start"});
+  }else openTicket(id);
+}
+async function inlineComplete(){
+  ["deck","controls","hint","map"].forEach(x=>$(x).hidden=true);$("done").hidden=true;
+  const slot=$("inlineSlot");if(slot)slot.insertAdjacentHTML("beforeend",`<p class="meta" id="iSaving">Gravando no Notion…</p>`);
+  const ok=await saveTicket();
+  if(ok&&Object.values(answers).some(a=>a&&mentionOf(a.note))){const m=$("iSaving");if(m)m.textContent="Chamando a Persona mencionada…";await processMentions()}
+  $("iSaving")?.remove();["deck","controls","hint","map"].forEach(x=>$(x).hidden=false);
+  const n=answers.filter(a=>a&&a.answer!==LATER).length,time=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  if(!ok){
+    /* no signal: keep it on the device, send it later, let her move on */
+    queueDraft(realDone());
+    savedShown={title:cur.row.title,n,time,queued:true};savedNow.push({id:cur.pageId,title:cur.row.title,time,queued:true});
+  }else{
+    if(realDone())sitDone++;else laterIds.add(cur.pageId);
+    savedShown={title:cur.row.title,n,time,later:!realDone(),who:whoOf(cur.row)};savedNow.push({id:cur.pageId,title:cur.row.title,time,who:realDone()?whoOf(cur.row):""});
+  }
+  hideToast();setConn(ok?"Gravado no Notion às "+time+".":"Sem sinal: guardado no celular às "+time+".",!ok);
+  stopMic();cur=null;
+  renderList();window.scrollTo(0,0);
+}
+const stale=t=>t.edited&&(Date.now()-new Date(t.edited))>5*864e5;
+const coList=()=>tickets.filter(t=>t.answeredOn&&!t.deliveredOn&&t.status!=="Dropped");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+/* ---------- sessão: 5 ou mutirão ---------- */
+function startSession(max){
+  const q=tickets.filter(LANES[0][2]).sort((a,b)=>(IMP[a.impact]??3)-(IMP[b.impact]??3)).map(t=>t.id);
+  if(!q.length)return;
+  session={queue:q.slice(0,max===Infinity?q.length:max),done:0,skipped:0,pos:0};
+  openTicket(session.queue[0]);
+}
+function sessionLabel(){if(!session)return "";const n=session.queue.length,k=session.pos+1;return `Ticket ${k} de ${n} · faltam ${n-k}`}
+function nextInSession(){
+  if(!session)return backToList();
+  session.pos++;
+  if(session.pos>=session.queue.length)return endSession();
+  openTicket(session.queue[session.pos]);
+}
+function endSession(){
+  stopMic();const s=session;session=null;cur=null;
+  $("ticket").hidden=true;$("list").hidden=true;$("checkout").hidden=true;$("endscreen").hidden=false;
+  $("title").textContent="Mesa do Capitão";$("sub").textContent="Fim da rodada";
+  $("endMeta").textContent=`${s.done} ${s.done===1?"ticket resolvido":"tickets resolvidos"}${s.skipped?` · ${s.skipped} ficou para depois`:""}. As respostas já estão no Notion. Falta só o checkout para o Hacker.`;
+  loadTickets();
+}
+
+/* ---------- ticket aberto ---------- */
+const DECK_RE=/##\s*Check\s*\n+```(?:json)?\s*\n([\s\S]*?)\n```/;
+const ANS_RE=/(##\s*Check · answers\s*\n+)(```(?:json)?\s*\n[\s\S]*?\n```)/;
+async function openTicket(id,asInline){
+  const row=tickets.find(t=>t.id===id);if(!row)return;
+  inline=!!asInline;
+  if(inline){$("ticket").hidden=false;$("why").textContent="";$("openNotion").href=row.url;deck={id:"",cards:[]};answers=[];replies={};cur={row,pageId:id,text:"",deckDefault:false,answersRaw:null};render();await loadDeck(id,row);return}
+  if($("ticket").parentNode!==document.body)document.body.insertBefore($("ticket"),$("checkout"));
+  document.body.classList.remove("focus");
+  $("list").hidden=true;$("checkout").hidden=true;$("endscreen").hidden=true;$("ticket").hidden=false;$("title").textContent=row.title;$("sub").textContent=(row.by.length?row.by.join(", ")+" pergunta":"Ticket")+(row.to.length?" · com "+row.to.join(", "):"")+(session?" · "+sessionLabel():"");
+  $("skipTicket").hidden=!session;$("sendNext").hidden=!session;$("send").hidden=!!session;
+  $("why").textContent=row.why||"";$("openNotion").href=row.url;
+  deck={id:"",cards:[]};answers=[];replies={};render();await loadDeck(id,row);
+}
+async function loadDeck(id,row){
+  setConn("Abrindo o ticket…");
+  try{
+    let text="";
+    try{const r=await mcp.callTool(NOTION,"notion-fetch",{id},{cache:false});text=textOf(r.payload);try{localStorage.setItem(PKEY+id,JSON.stringify({edited:row.edited,text}))}catch(x){}}
+    catch(e){let c=null;try{c=JSON.parse(localStorage.getItem(PKEY+id)||"null")}catch(x){}if(!c)throw e;text=c.text}
+    let d=null;const m=text.match(DECK_RE);if(m){try{d=JSON.parse(m[1])}catch(e){}}
+    const deckDefault=!(d&&Array.isArray(d.cards)&&d.cards.length);
+    if(deckDefault)d={id:"ticket-"+id,title:row.title,cards:[{id:"resp",type:"open",tag:"Ticket",title:row.title,body:row.why||"Escreva ou fale a sua resposta.",effect:"Sua resposta fica gravada no ticket para quem pediu."}]};
+    if(inline&&(!cur||cur.pageId!==id))return;
+    cur={row,pageId:id,text,deckDefault,answersRaw:null};
+    deck=d;
+    const am=text.match(ANS_RE);
+    if(am){cur.answersRaw=am[2];try{const a=JSON.parse(am[2].replace(/^```(?:json)?\s*\n/,"").replace(/\n```$/,""));
+      if(a&&a.deck===deck.id&&Array.isArray(a.answers)){answers=cards().map(c=>{const x=a.answers.find(y=>y.id===c.id);return x&&x.answer!==LATER?x:undefined});lastSent=true}
+      replies=(a&&a.replies)||{}}catch(e){}}
+    const le=ledger()[id];
+    if(le&&le.data&&le.data.deck===deck.id&&Array.isArray(le.data.answers)&&!answers.some(Boolean)){answers=cards().map(c=>{const x=le.data.answers.find(y=>y.id===c.id);return x&&x.answer!==LATER?x:undefined});lastSent=true}
+    let restored=0;const dr=readDraft(id,deck.id);
+    if(dr)cards().forEach((c,k)=>{const x=dr[k];if(!answers[k]&&x&&x.id===c.id){answers[k]=x;restored++}});
+    if(restored)lastSent=false;
+    i=firstOpen();visited=new Set();back2rep=false;
+    if(cur.pageId!==id)return;
+    setConn(restored?`Recuperei ${restored} ${restored>1?"respostas":"resposta"} guardadas neste aparelho.`:deckDefault?"Este ticket não tem cartas: responda numa carta livre.":"Ticket aberto.");
+  }catch(e){setConn(errText(e),true)}
+  render();
+}
+function backToList(){stopMic();cur=null;session=null;inline=false;hideToast();["ticket","checkout","endscreen"].forEach(x=>$(x).hidden=true);$("list").hidden=false;$("title").textContent="Tickets";$("sub").textContent="O que espera por você no Odyssey";loadTickets()}
+const realDone=()=>allDone()&&answers.every(a=>a&&a.answer!==LATER);
+
+async function saveTicket(){
+  const st=$("saved");if(!cur)return false;
+  const clean=s=>String(s??"").replace(/```/g,"'''");
+  const A=answers.filter(Boolean);
+  const safeReplies={};for(const k in replies){const r=replies[k];safeReplies[k]={...r,text:clean(r.text),note:clean(r.note)}}
+  const data={deck:deck.id,answers:A.map(a=>({id:a.id,type:a.type,title:clean(a.title),answer:clean(a.answer),note:clean(a.note),mention:mentionOf(a.note),picked:Array.isArray(a.picked)?a.picked:null})),
+    complete:realDone(),replies:safeReplies,savedAt:new Date().toISOString(),savedFrom:"tickets panel"};
+  const block="```json\n"+JSON.stringify(data)+"\n```";
+  st.className="status";st.textContent="Gravando no ticket…";$("send").disabled=true;
+  const pageId=cur.pageId;
+  for(let attempt=0;;attempt++){
+  try{
+    const r=await mcp.callTool(NOTION,"notion-fetch",{id:cur.pageId},{cache:false});
+    const text=textOf(r.payload);const am=text.match(ANS_RE);
+    if(am)await mcp.callTool(NOTION,"notion-update-page",{page_id:cur.pageId,command:"update_content",content_updates:[{old_str:am[2],new_str:block}]});
+    else await mcp.callTool(NOTION,"notion-update-page",{page_id:cur.pageId,command:"insert_content",content:"## Check · answers\n\nWritten by the tickets panel. Read it, do not edit it.\n\n"+block});
+    if(realDone()){
+      const props={"date:Answered on:start":today(),"date:Answered on:is_datetime":0,"date:Delivered on:start":today(),"date:Delivered on:is_datetime":0};
+      if(cur.row.status==="Ready")props.Status="In Progress";
+      await mcp.callTool(NOTION,"notion-update-page",{page_id:cur.pageId,command:"update_properties",properties:props});
+      if(cur.row.status==="Ready")cur.row.status="In Progress";
+      cur.row.answeredOn=today();cur.row.deliveredOn=today();
+      await deliver(cur.row);
+    }
+    dropDraft(pageId);markAnswered(pageId,data,realDone());lastSent=true;st.className="status ok";st.textContent=realDone()?"Gravado. Foi para a tripulação e entrou no checkout.":"Gravado (o que ficou para “agora não” volta amanhã).";
+    return true;
+  }catch(e){
+    const soft=!e||!e.code||e.code==="server_unavailable"||e.code==="upstream_error"||e.code==="timeout"||e.code==="network_error";
+    if(soft&&attempt<3){st.className="status";st.textContent="Sinal fraco, tentando de novo…";const m=$("iSaving");if(m)m.textContent="Sinal fraco, tentando de novo… (suas respostas estão guardadas neste aparelho)";await new Promise(r=>setTimeout(r,[1500,4000,8000][attempt]));continue}
+    st.className="status err";
+    st.textContent=soft?"Sem sinal agora. Suas respostas estão guardadas neste aparelho: toque em “Gravar no ticket” quando o sinal voltar.":errText(e);
+    return false;
+  }finally{$("send").disabled=false}
+  }
+}
+
+/* ---------- menções @lori / @gibbs ---------- */
+function mentionOf(note){const m=String(note||"").toLowerCase().match(/@(lori|lore|gibbs)\b/);return m?(m[1]==="lore"?"lori":m[1]):null}
+function hash(s){let h=5381;for(const ch of String(s))h=((h<<5)+h+ch.codePointAt(0))|0;return (h>>>0).toString(36)}
+function reqId(card,to,note){return deck.id+":"+card+":"+to+":"+hash(note)}
+async function personaContext(key){
+  if(personaCtx[key])return personaCtx[key];
+  const r=await mcp.callTool(NOTION,"notion-fetch",{id:PERSONAS[key].page},{cache:false});
+  const raw=textOf(r.payload);const body=(raw.split("<content>")[1]||raw).split("</content>")[0];
+  return personaCtx[key]=body.replace(/<[^>]+>/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim().slice(0,7000);
+}
+async function askPersona(key,card,ans){
+  const name=PERSONAS[key].name,ctx=await personaContext(key);
+  const prompt=`Você é ${name}, uma Persona do Project Odyssey, o Life OS da Odara. Abaixo está a sua página de Persona no Notion: identidade, voz e limites.
+
+[PÁGINA DA PERSONA]
+${ctx}
+
+[O QUE ACONTECEU]
+A Odara respondeu um cartão de um ticket no painel de tickets e mencionou você no comentário. Responda direto a ela, com a sua voz, em no máximo 4 frases curtas, no idioma do comentário dela. Não tome decisões que não são suas, não prometa ações fora do painel e não invente fatos sobre a vida dela. Se o pedido exigir algo que você não consegue fazer daqui, diga numa frase e sugira o próximo passo.
+
+Ticket: ${cur?cur.row.title:""}
+Cartão: ${card.title}
+Resposta da Odara: ${ans.answer}
+Comentário da Odara: ${ans.note}`;
+  const {text}=await sample(prompt,{cache:false});return text.trim();
+}
+const sampleErr=c=>({not_granted:"Você não liberou o Claude para este painel.",rate_limited:"Muitas chamadas agora. Tente de novo daqui a pouco.",sampling_disabled:"O Claude não está disponível para esta conta.",refused:"A Persona não respondeu a esse pedido."}[c]||"A resposta falhou ("+(c||"erro")+").");
+async function runMention(id,key,card,ans){
+  if(inflight[id])return;inflight[id]=true;
+  replies[id]={card:card.id,to:key,note:ans.note,status:"pending",at:new Date().toISOString()};render();
+  try{if(!sample)throw {code:"not_granted"};const text=await askPersona(key,card,ans);
+    replies[id]={...replies[id],status:"answered",text,from:PERSONAS[key].name+" (painel, Claude)",at:new Date().toISOString()}}
+  catch(e){replies[id]={...replies[id],status:"failed",error:(e&&e.code)||"erro"}}
+  inflight[id]=false;render();
+  await saveTicket();
+}
+async function processMentions(){
+  for(let k=0;k<cards().length;k++){const c=cards()[k],a=answers[k];if(!a)continue;const key=mentionOf(a.note);if(!key)continue;
+    const id=reqId(c.id,key,a.note),r=replies[id];if(r&&(r.status==="answered"||inflight[id]))continue;
+    await runMention(id,key,c,a)}
+}
+function replyHTML(c,ans){
+  if(!ans)return "";const key=mentionOf(ans.note);if(!key)return "";
+  const id=reqId(c.id,key,ans.note),r=replies[id],name=PERSONAS[key].name;
+  if(!r)return `<div class="reply"><span class="rh">@${esc(key)} · toque em “Gravar no ticket” para chamar</span></div>`;
+  if(r.status==="pending")return `<div class="reply"><span class="rh">⏳ ${esc(name)} está respondendo…</span></div>`;
+  if(r.status==="failed")return `<div class="reply err"><span class="rh">⚠ ${esc(sampleErr(r.error))}</span> <button class="retry" type="button" data-id="${esc(id)}">Tentar de novo</button></div>`;
+  return `<div class="reply"><span class="rh">💬 ${esc(name)} respondeu</span><span class="rt">${esc(r.text)}</span></div>`;
+}
+function bindRetry(root){
+  root.querySelectorAll(".retry").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.id;
+    const k=cards().findIndex((c,j)=>{const a=answers[j];return a&&mentionOf(a.note)&&reqId(c.id,mentionOf(a.note),a.note)===id});
+    if(k>=0){delete replies[id];runMention(id,mentionOf(answers[k].note),cards()[k],answers[k])}});
+}
+
+/* ---------- cartas ---------- */
+function goTo(k){stopMic();i=Math.max(0,Math.min(k,cards().length));render()}
+function keepNote(){const a=answers[i],t=$("txt");if(a&&t){const v=t.value.trim();if(v!==a.note){a.note=v;lastSent=false}}}
+function drawMap(){
+  const lastA=answers.reduce((m,a,k)=>a?k:m,-1);
+  const st=k=>answers[k]?"ok":(k!==i&&(visited.has(k)||k<lastA))?"skip":"";
+  $("map").innerHTML=cards().length>1?cards().map((c,k)=>{const s=st(k);return `<button class="chip${s?" "+s:""}${k===i?" cur":""}" data-k="${k}" aria-label="Carta ${k+1}">${s==="ok"?"✓":k+1}</button>`}).join(""):"";
+  $("map").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{if(i<cards().length)keepNote();back2rep=allDone();goTo(+b.dataset.k)});
+}
+function cardHTML(c,back){
+  if(back)return `<div class="card back"></div>`;
+  const t=c.type,multi=t==="multi",open=t==="open";
+  const opts=(t==="choice"||multi)?`<div class="opts">${(c.options||[]).map((o,k)=>`<button class="opt${multi?"":" radio"}${o.rec?" rec":""}" data-k="${k}" aria-pressed="false"><span class="box"></span><span>${esc(o.label)}${o.rec?`<span class="rectag">recomendado</span>`:""}${o.hint?`<small>${esc(o.hint)}</small>`:""}</span></button>`).join("")}</div>`:"";
+  return `<div class="card${t==="yesno"?" drag":""}" id="top">
+    <span class="stamp y">SIM</span><span class="stamp n">NÃO</span>
+    <div><span class="tag">${esc(c.tag||"")}</span><span class="kind">${KIND[t]||""}</span></div>
+    <h2>${esc(c.title)}</h2>
+    ${c.body?`<p>${esc(c.body)}</p>`:""}${t==="yesno"&&c.rec?`<p><span class="rectag">recomendado: ${esc(c.rec)}</span>${c.recWhy?` ${esc(c.recWhy)}`:""}</p>`:""}${opts}
+    <div class="voice${open?"":" hidden"}" id="voice">
+      <textarea id="txt" placeholder="${open?"Sua resposta…":"Comentário (opcional). Use @lori ou @gibbs para chamar alguém…"}"></textarea>
+      <div class="partial" id="partial"></div>
+      <div class="vrow"><button class="mic" id="mic" type="button" hidden>🎤 Falar</button><span class="vhint" id="vhint">No iPad: toque no 🎤 do teclado pra ditar.</span></div>
+    </div>
+    ${c.effect?`<div class="effect"><b>➜</b> ${esc(c.effect)}</div>`:""}
+    ${answers[i]?`<div class="status ok">✓ Resposta: ${esc(answers[i].answer)}</div>`:""}
+    ${replyHTML(c,answers[i])}
+  </div>`;
+}
+function controls(c){
+  const t=c.type;
+  const note=`<button class="btn small" id="noteBtn" aria-label="Comentar por voz ou texto" title="Comentar">🎤</button>`;
+  const undo=`<button class="btn small" id="undo" aria-label="Voltar uma carta" title="Voltar" ${i===0?"disabled":""}>↶</button>`;
+  if(t==="yesno"){$("controls").innerHTML=undo+`<button class="btn no" id="no" aria-label="Não">✕</button><button class="btn yes" id="yes" aria-label="Sim">✓</button>`+note;$("hint").textContent="Arraste pra direita = sim · pra esquerda = não · 🎤 pra comentar antes"}
+  else if(t==="choice"){$("controls").innerHTML=undo+`<button class="pillbtn skip" id="skip">Nenhuma dessas</button>`+note;$("hint").textContent="Comente antes (🎤) e depois toque numa opção."}
+  else{$("controls").innerHTML=undo+`<button class="pillbtn skip" id="skip">Pular</button><button class="pillbtn ok" id="ok">Confirmar</button>`+(t==="multi"?note:"");$("hint").textContent=t==="multi"?"Marque quantas quiser e confirme.":"Fale ou escreva, depois confirme."}
+  $("controls").insertAdjacentHTML("beforeend",`<button class="pillbtn skip" id="later" title="Volta amanhã, sem culpa">Agora não</button>`);
+  $("later").onclick=()=>commit(LATER,0);
+  if(answers[i])$("controls").insertAdjacentHTML("beforeend",`<button class="btn small" id="next" aria-label="Próxima" title="Próxima">→</button>`);
+  if(allDone())$("controls").insertAdjacentHTML("beforeend",`<button class="pillbtn skip" id="toReport">📋 Respostas</button>`);
+  if($("toReport"))$("toReport").onclick=()=>{keepNote();goTo(cards().length)};
+  if($("next"))$("next").onclick=()=>{keepNote();goTo(i+1)};
+  $("undo").onclick=()=>{if(i>0){keepNote();goTo(i-1)}};
+  if($("no"))$("no").onclick=()=>commit("não",-1);
+  if($("yes"))$("yes").onclick=()=>commit("sim",1);
+  if($("skip"))$("skip").onclick=()=>commit(t==="choice"?"nenhuma dessas":"pulou",-1);
+  if($("ok"))$("ok").onclick=()=>{if(t==="multi")commit(sel.size?[...sel].sort().map(k=>c.options[k].label).join(" · "):"nenhuma",0);else{const v=$("txt").value.trim();commit(v||"pulou",0)}};
+  if($("noteBtn"))$("noteBtn").onclick=()=>{$("voice").classList.remove("hidden");$("txt").focus()};
+}
+function render(){
+  if($("ticket").hidden)return;
+  const n=cards().length;
+  $("prog").style.width=(n?answers.filter(Boolean).length/n*100:0)+"%";
+  drawMap();
+  if(!n){$("done").hidden=true;$("deck").innerHTML=`<div class="empty"><h2>Carregando…</h2><p>Lendo o ticket no Notion.</p></div>`;$("controls").innerHTML="";$("hint").textContent="";return}
+  if(i>=n){finish();return}
+  $("done").hidden=true;["deck","controls","hint"].forEach(x=>$(x).hidden=false);
+  const c=cards()[i];sel=new Set();visited.add(i);
+  $("deck").innerHTML=(cards()[i+1]?cardHTML(null,true):"")+cardHTML(c,false);
+  controls(c);
+  const prev=answers[i];
+  if(prev){if(prev.note){$("voice").classList.remove("hidden");$("txt").value=prev.note}if(c.type==="multi"&&Array.isArray(prev.picked))prev.picked.forEach(k=>sel.add(k))}
+  $("top").querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.k;
+    if(sel.has(k)||(c.type==="choice"&&prev&&prev.answer===c.options[k].label))b.setAttribute("aria-pressed","true");
+    if(sel.has(k))b.querySelector(".box").textContent="✓";
+    b.onclick=()=>{if(c.type==="choice"){b.setAttribute("aria-pressed","true");setTimeout(()=>commit(c.options[k].label,0),160)}
+      else{sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute("aria-pressed",sel.has(k)?"true":"false");b.querySelector(".box").textContent=sel.has(k)?"✓":""}}});
+  setupMic();bindRetry($("top"));
+  if(c.type==="yesno")bindDrag();
+}
+function bindDrag(){
+  const el=$("top");let x0=null,dx=0;
+  el.addEventListener("pointerdown",e=>{if(e.target.closest("textarea,button"))return;x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.classList.remove("reset")});
+  el.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    el.querySelector(".stamp.y").style.opacity=Math.max(0,Math.min(1,dx/90));el.querySelector(".stamp.n").style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  const end=()=>{if(x0===null)return;x0=null;if(dx>90)commit("sim",1);else if(dx<-90)commit("não",-1);
+    else{el.classList.add("reset");el.style.transform="";el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+function commit(val,dir){
+  const c=cards()[i],el=$("top");if(!el)return;stopMic();
+  const note=($("txt")?.value||"").trim();
+  answers[i]={id:c.id,type:c.type,title:c.title,answer:val,note:c.type==="open"&&val===note?"":note,picked:c.type==="multi"?[...sel]:undefined};
+  lastSent=false;saveDraft();el.classList.add("fly");showToast(val===LATER?"Fica para amanhã":"Ordem dada",i);
+  el.style.transform=dir?`translateX(${dir*700}px) rotate(${dir*25}deg)`:"translateY(-30px) scale(.92)";el.style.opacity="0";
+  setTimeout(()=>{if(back2rep)i=cards().length;else if(allDone())i=i+1;else{let k=i+1;while(k<cards().length&&answers[k])k++;i=k<cards().length?k:firstOpen()}render()},260);
+}
+function showToast(text,k){undoK=k;$("toastUndo").hidden=k===null;$("toastText").textContent=text;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,4000)}
+function hideToast(){clearTimeout(toastTimer);$("toast").hidden=true;undoK=null}
+$("toastUndo").onclick=()=>{const k=undoK;if(k===null){hideToast();return}hideToast();if(k===null||!cur)return;answers[k]=undefined;lastSent=false;saveDraft();back2rep=false;goTo(k)};
+function cls(a){return a.answer==="sim"?"s":(a.answer==="não"||a.answer==="nenhuma dessas"||a.answer==="nenhuma")?"n":(a.answer==="pulou"||a.answer===LATER)?"p":""}
+function finish(){
+  if(inline&&cur&&!$("ticket").hidden&&$("inlineSlot")){inlineComplete();return}
+  ["deck","controls","hint"].forEach(x=>$(x).hidden=true);$("done").hidden=false;back2rep=true;
+  const A=answers.filter(Boolean),missing=cards().length-A.length;
+  $("rmeta").textContent=new Date().toLocaleDateString("pt-BR");
+  const s=A.filter(a=>a.answer==="sim").length,nn=A.filter(a=>a.answer==="não").length;
+  $("tally").innerHTML=cards().length>1?`<span>✓ ${s} sim</span><span>✕ ${nn} não</span><span>◎ ${A.length-s-nn} escolhas e respostas</span>`:"";
+  $("sum").innerHTML=cards().map((c,k)=>{const a=answers[k];
+    return `<li data-k="${k}" tabindex="0" role="button" aria-label="Editar carta ${k+1}"><span class="edit">editar ✎</span><div class="q">${esc(c.title)}</div>`+
+    (a?`<span class="ans ${cls(a)}">${esc(a.answer)}</span>${a.note?`<span class="li-note">“${esc(a.note)}”</span>`:""}${replyHTML(c,a)}`:`<span class="ans p">sem resposta</span>`)+`</li>`}).join("");
+  $("sum").querySelectorAll("li").forEach(li=>{const go=()=>goTo(+li.dataset.k);li.onclick=e=>{if(e.target.closest(".retry"))return;go()};li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  bindRetry($("sum"));
+  const st=$("saved");if(!/Gravando/.test(st.textContent)){st.className="status";st.textContent=missing?`Faltam ${missing} carta(s).`:(lastSent?"Já gravado no ticket. Se mudar algo, grave de novo.":"Tudo respondido. Falta gravar no ticket.")}
+}
+function reportText(){return `${cur?cur.row.title:""} (${new Date().toLocaleString("pt-BR")})\n`+cards().map((c,k)=>{const a=answers[k];return `${k+1}. ${c.title}\n   → ${a?a.answer:"sem resposta"}${a&&a.note?`\n   💬 ${a.note}`:""}`}).join("\n")}
+
+/* ---------- checkout ---------- */
+let coItems=[];
+function parseAnswers(text){const am=text.match(ANS_RE);if(!am)return null;try{return JSON.parse(am[2].replace(/^```(?:json)?\s*\n/,"").replace(/\n```$/,""))}catch(e){return null}}
+async function openCheckout(){
+  stopMic();document.body.classList.remove("focus");wake(false);["list","ticket","endscreen"].forEach(x=>$(x).hidden=true);$("checkout").hidden=false;
+  $("title").textContent="Checkout";$("sub").textContent="Um relatório, para o Hacker";$("coStatus").textContent="";
+  const list=coList();coItems=[];$("coText").textContent=list.length?"Lendo "+list.length+" ticket(s) no Notion…":"Nada no checkout agora.\n\nO checkout junta os tickets que você já respondeu e ainda não entregou ao Hacker. Responda as cartas (aqui ou na Mesa Rápida) e eles aparecem aqui.";
+  $("coCopy").disabled=$("coDeliver").disabled=!list.length;if(!list.length)return;
+  for(const t of list){
+    try{const r=await mcp.callTool(NOTION,"notion-fetch",{id:t.id},{cache:false});const a=parseAnswers(textOf(r.payload));coItems.push({t,a})}
+    catch(e){coItems.push({t,a:null,err:true})}
+  }
+  $("coText").textContent=coReport();
+}
+function coReport(){
+  const groups={};
+  for(const it of coItems){const who=it.t.by.length?it.t.by[0]:"Hacker";(groups[who]=groups[who]||[]).push(it)}
+  const order=Object.keys(groups).sort((a,b)=>(a==="Hacker"?-1:b==="Hacker"?1:a.localeCompare(b)));
+  let n=0,out=`🧾 Checkout · ${new Date().toLocaleDateString("pt-BR")} · para Hacker (Claude Code)\n\nRespondi ${coItems.length} ticket(s) na Mesa. As respostas completas estão no Notion, no bloco "## Check · answers" de cada ticket.\nPara cada item: se é seu, faça e feche com prova (campo Proof). Se é de outra Persona, deixe uma nota no Crew Noticeboard para ela com o link do ticket. O ticket já está em In Progress.\n`;
+  for(const who of order){
+    out+=`\n— ${who==="Hacker"?"Para você (Hacker)":"Para "+who+" (via Noticeboard)"}\n`;
+    for(const it of groups[who]){n++;
+      out+=`${n}. ${it.t.title}\n`;
+      const A=it.a&&Array.isArray(it.a.answers)?it.a.answers:[];
+      if(!A.length)out+=`   (não consegui ler as respostas; abra o ticket)\n`;
+      A.forEach((x,k)=>{out+=`   ${k+1}) ${x.title}\n      → ${x.answer}${x.note?`\n      💬 ${x.note}`:""}\n`});
+      out+=`   ${it.t.url}\n`;
+    }
+  }
+  return out+`\nNo fim, me diga em uma linha o que você fez e o que deixou no Noticeboard.`;
+}
+$("coCopy").onclick=async()=>{const txt=$("coText").textContent;try{await navigator.clipboard.writeText(txt);$("coStatus").textContent="Copiado. Cole no chat do Hacker e depois toque em “marcar entregue”."}catch(e){const r=document.createRange();r.selectNodeContents($("coText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("coStatus").textContent="Texto selecionado: copie com Ctrl+C ou segurando o dedo."}};
+$("coDeliver").onclick=async()=>{
+  $("coDeliver").disabled=true;$("coStatus").textContent="Marcando entregue…";let ok=0,fail=0;
+  for(const it of coItems){try{await mcp.callTool(NOTION,"notion-update-page",{page_id:it.t.id,command:"update_properties",properties:{"date:Delivered on:start":today(),"date:Delivered on:is_datetime":0}});it.t.deliveredOn=today();ok++}catch(e){fail++}}
+  $("coStatus").textContent=fail?`${ok} marcados, ${fail} falharam. Tente de novo.`:`Entregue ✓ ${ok} ticket(s). O Hacker cuida do resto.`;
+  $("coDeliver").disabled=!fail;
+};
+$("coBack").onclick=()=>nav(homeRoute());
+$("endCheckout").onclick=()=>nav("#checkout");
+$("endBack").onclick=()=>nav(homeRoute());
+$("count").onclick=()=>nav("#f-cards");
+
+/* ---------- voz ---------- */
+function setupMic(){
+  const mic=$("mic"),vh=$("vhint");if(!mic)return;
+  if(dict){mic.hidden=false;vh.textContent="Ou digite."}
+  mic.onclick=()=>{if(listening){dict.stop().catch(()=>{});return}
+    try{dict.start().catch(err=>{const r=String(err&&(err.code||err.message||err));
+      vh.textContent=r.includes("not_granted")?"Sem permissão pro microfone: escreva, ou use o 🎤 do teclado.":"Não deu pra ouvir agora. Tente de novo ou escreva.";
+      if(r.includes("not_granted")){mic.hidden=true;dict=null}})}catch(e){}};
+}
+function stopMic(){if(dict&&listening){try{dict.stop().catch(()=>{})}catch(e){}}}
+function hookDict(){
+  dict.onFinal(({text})=>{const t=$("txt");if(!t||!text)return;t.value=(t.value?t.value.trimEnd()+" ":"")+text.trim();const p=$("partial");if(p)p.textContent=""});
+  dict.onPartial(({text})=>{const p=$("partial");if(p)p.textContent=text||""});
+  dict.onState(({state})=>{listening=state==="listening";const m=$("mic");if(m){m.classList.toggle("live",listening);m.textContent=listening?"■ Parar":"🎤 Falar"}});
+}
+
+$("send").onclick=async()=>{keepNote();if(await saveTicket())processMentions()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(reportText());$("copy").textContent="Copiado ✓"}catch(e){$("copy").textContent="Não deu pra copiar"}};
+$("again").onclick=()=>{back2rep=false;goTo(0)};
+$("back").onclick=()=>nav(homeRoute());
+$("skipTicket").onclick=()=>{if(session){session.skipped++;nextInSession()}};
+$("sendNext").onclick=async()=>{keepNote();if(await saveTicket()){if(session&&realDone())session.done++;else if(session)session.skipped++;processMentions();nextInSession()}};
+$("reload").onclick=()=>{if(!$("ticket").hidden&&cur)openTicket(cur.pageId);else if(!$("checkout").hidden)openCheckout();else loadTickets()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA"||$("ticket").hidden)return;const c=cards()[i];if(!c||c.type!=="yesno")return;
+  if(e.key==="ArrowRight")commit("sim",1);if(e.key==="ArrowLeft")commit("não",-1)});
+let timer=null;
+const onList=()=>!$("list").hidden&&!(inline&&cur&&answers.some(Boolean));
+function autoRefresh(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&onList())loadTickets()},120000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&onList()&&mcp)loadTickets()});
+
+renderList();
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use){setConn("Sem acesso ao Notion nesta visualização. Abra o painel no claude.ai.",true);return}
+    claude.use("dictation").then(d=>{if(d){dict=d;hookDict()}}).catch(()=>{});
+    claude.use("sample").then(s=>{sample=s}).catch(()=>{});
+    mcp=await claude.use("mcp");
+    if(!mcp){setConn("Sem acesso ao Notion nesta visualização. Abra o painel no claude.ai.",true);return}
+    await loadTickets();autoRefresh();goHash();syncPending();
+    window.addEventListener("popstate",()=>goHash());
+  }catch(e){setConn(errText(e),true)}
+})();
+}
+</script>
+
+</body></html>

@@ -2,6 +2,16 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-12-01 · Hacker (Claude Code)
+Multimedia discovery cards for the Project HK deck in the tickets panel, approved by Odara as a one-off change to the frozen panel.
+- **Tickets panel v14:** https://claude.ai/artifact/3JAv7SUbpTZDeTTHQeSCQg. `choice` cards that carry `media` or `video` render as discovery cards: a swipeable photo strip with the title on the image, quick facts (place, dates, cost, a dashed "to confirm" chip), a three-level interest meter (same option labels, same answer contract), and links to the official source, Google Maps, a short video and, where photos are missing, an external gallery. Photo credits sit in a collapsible list. Every other card is unchanged: a browser test found ordinary yes/no and choice cards byte-identical to the previous version.
+- **Tested** in Chromium at iPhone 13 and desktop sizes against a mocked Notion: gallery navigation (buttons, swipe, arrow keys), answer, comment, back, draft recovery after reload, full save of 12 answers with status moved to In Progress, broken-photo fallback, video-only card. Real-device check on Odara's iPhone is still open.
+- **Media:** 37 photos and video covers, mostly Wikimedia Commons (licensed, credited) plus the official Liwa Village image; videos link out (official channels where available). The artifact CSP blocks external images and iframes, so photos are published next to the page. Japan has no photo yet (rate limits); its card uses the video and a gallery link.
+- **Deck:** the Cap · Travel Discovery ticket's JSON gained optional fields only; ids, labels and Cap's text unchanged. https://app.notion.com/p/429107b19b498161a91ecd6f4a8b14ed
+- **Backup and rollback:** `artifacts/tickets-panel/` holds the previous live version, the new source, media and the deck copy (README explains rollback).
+- **Environment:** new personal cloud environment "odyssey" for this repository, allowing Wikimedia, YouTube covers and the official tourism sites.
+- Ticket: https://app.notion.com/p/429107b19b49819e8f84e69e8cfe2461
+
 ## 2026-11-27 · Hacker (Claude Code)
 Captain's Deck MVP, ticket deep links, and the tickets v2 groundwork.
 - **Captain's Deck (home dashboard), approved by Odara:** https://claude.ai/artifact/QrhEpSQEGxgaM4voXoWUqf. Widgets on a snap grid (12/8/4 columns) that Odara drags, resizes, minimizes and removes; each screen size keeps its own layout, synced in the artifact's private per-user store. Reads Notion views (Tickets, Backlog Tasks and Quests, Crew Tree, Noticeboard Open, Source of Truth Mapping, Skills, Session Log, Architecture Overview) and Google Calendar (personal, Prazos, Rotinas, Tarefas, Travel). Home page section changed from "coming soon" to live; Grab & Go "Design the Captain's Deck MVP on the home page" closed with Proof.
