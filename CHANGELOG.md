@@ -2,6 +2,13 @@
 
 Every structural change to Project Odyssey is logged here by the Builder session that made it (Operating Manual G21). Newest first. Decisions are also recorded in Notion's Session Log.
 
+## 2026-12-01 (evening) · Hacker (Claude Code)
+Session Recovery pilot: Project Hong Kong's ChatGPT session of 1 Dec stored as a Session Log entry.
+- **Where:** Session Log - Odyssey (05 A Jornada), the approved decision record; no new database. https://app.notion.com/p/429107b19b498192b28ad8f420ab4a87
+- **Source:** the handoff file Odara exported from the ChatGPT room (a curated summary, not a transcript). Claude Code cannot read ChatGPT. Independently verified here: the Overnight Radar scheduled task (one-off, 2 Dec 01:00 UTC, enabled, scope matches) and the Replay ticket's 13 answers. Flight prices, hotel terms, calendar and passport status are recorded as reported, not verified.
+- **G22:** loyalty balances, document details, hotel address and calendar links left out and linked to their canonical homes. The exported file itself is not stored in this repository.
+- Sections: Executive Summary, Decision Log (confirmed / preferences / recommendations / superseded), Crew Insights, Actions & Evidence (executed / verified / planned), Open Loops, Odyssey Learnings, Session Recovery Context.
+
 ## 2026-12-01 (later) · Hacker (Claude Code)
 The Far East Expedition deck made playable in the tickets panel, with no panel code change.
 - **Deck:** Cap · The Far East Expedition — Discovery v2 (13 cards). Each of the 10 new cards gained a `video` (YouTube link plus a cover published next to the panel) so it renders as a discovery card; ids, options and Cap's text unchanged. https://app.notion.com/p/429107b19b498137a9e4e8a1bc7b70bd
