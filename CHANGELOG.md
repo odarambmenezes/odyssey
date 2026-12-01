@@ -11,6 +11,7 @@ Multimedia discovery cards for the Project HK deck in the tickets panel, approve
 - **Backup and rollback:** `artifacts/tickets-panel/` holds the previous live version, the new source, media and the deck copy (README explains rollback).
 - **Environment:** new personal cloud environment "odyssey" for this repository, allowing Wikimedia, YouTube covers and the official tourism sites.
 - Ticket: https://app.notion.com/p/429107b19b49819e8f84e69e8cfe2461
+- Session Log: https://app.notion.com/p/429107b19b4981c1b5cffaa7e21277cd
 
 ## 2026-11-27 · Hacker (Claude Code)
 Captain's Deck MVP, ticket deep links, and the tickets v2 groundwork.
